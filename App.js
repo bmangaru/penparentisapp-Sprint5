@@ -98,6 +98,9 @@ export default function App() {
   // finishes with "All set" instead (components/UpdateOnLaunch.js).
   const [justUpdated, setJustUpdated] = useState(null);
   useEffect(() => { takeJustUpdated().then(setJustUpdated); }, []);
+  // While it checks for an update, the intro waits on its last frame, so
+  // Home only shows once we know there's nothing to install.
+  const [checking, setChecking] = useState(true);
 
   // Keep salon reminders and the new-episode check current, from app start.
   useEffect(() => {
@@ -164,7 +167,7 @@ export default function App() {
           white fade across the top of every banner). */}
       <StatusBar style="light" />
       <View style={{ flex: 1, backgroundColor: colors.paper }}>
-        {choice ? (
+        {choice && justUpdated !== null ? (
           <NavigationContainer
             key={scheme}
             ref={navRef}
@@ -185,10 +188,10 @@ export default function App() {
           the part that redraws on an Appearance switch, so it stays open. */}
       {choice ? <TourModal navRef={navRef} /> : null}
       {/* Waits for the saved Appearance (a moment) so it opens in the right colours. */}
-      {intro && choice && justUpdated === false ? <IntroSplash key={scheme} onDone={() => setIntro(false)} /> : null}
+      {intro && choice && justUpdated === false ? <IntroSplash key={scheme} hold={checking} onDone={() => setIntro(false)} /> : null}
       {/* A new update from `eas update`: the rings fill while it downloads,
           then the app restarts into it and finishes with "All set". */}
-      <UpdateOnLaunch justUpdated={justUpdated} />
+      <UpdateOnLaunch justUpdated={justUpdated} onChecked={() => setChecking(false)} />
     </SafeAreaProvider>
   );
 }

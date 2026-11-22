@@ -7,6 +7,9 @@
 //   1.85s everything lifts away to Home
 // Tap anywhere to skip. With Reduce Motion on, the logo just fades in and out.
 // Shown once per app launch (App.js mounts it on start only).
+// `hold`: while true, the intro stays on its last frame instead of lifting
+// away (App.js holds it while checking for an app update, so Home never
+// flashes before the Updating screen).
 // Dark mode: navy page, white handwriting and full stop, a light silver pen,
 // and a soft glowing edge on the logo tile.
 
@@ -26,7 +29,7 @@ export const TIP = { x: 11, y: 45 }; // where the point is inside the drawing (a
 const OVERHANG = 16;
 const DOT_GAP = 8;   // space between the end of "write" and the full stop
 
-export default function IntroSplash({ onDone }) {
+export default function IntroSplash({ onDone, hold = false }) {
   const [fontsLoaded, fontError] = useFonts({ Caveat_600SemiBold });
   const fontReady = fontsLoaded || !!fontError;
   const [textW, setTextW] = useState(0);
@@ -45,8 +48,16 @@ export default function IntroSplash({ onDone }) {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => setReduceMotion(false));
   }, []);
 
+  const holdRef = useRef(hold);
+  const waiting = useRef(null); // finish() asked for while held: fast or not
+  useEffect(() => {
+    holdRef.current = hold;
+    if (!hold && waiting.current !== null) { const fast = waiting.current; waiting.current = null; finish(fast); }
+  }, [hold]);
+
   function finish(fast) {
     if (finished.current) return;
+    if (holdRef.current) { waiting.current = !!fast; return; }
     finished.current = true;
     running.current?.stop();
     Animated.timing(out, { toValue: 1, duration: fast ? 200 : 450, easing: Easing.in(Easing.quad), useNativeDriver: true })
