@@ -26,6 +26,7 @@ import WeekReviewScreen from './screens/WeekReviewScreen';
 import CommunitiesScreen from './screens/CommunitiesScreen';
 import BottomBar from './components/BottomBar';
 import IntroSplash from './components/IntroSplash';
+import UpdateOnLaunch from './components/UpdateOnLaunch';
 import TourModal from './components/TourModal';
 import TourOverlay from './components/TourOverlay';
 import { tabsLocked, tourEvent, useRun } from './tourRun';
@@ -181,6 +182,9 @@ export default function App() {
       {choice ? <TourModal navRef={navRef} /> : null}
       {/* Waits for the saved Appearance (a moment) so it opens in the right colours. */}
       {intro && choice ? <IntroSplash key={scheme} onDone={() => setIntro(false)} /> : null}
+      {/* A new update from `eas update`: download it and restart into it on
+          this open, instead of the next one. Covers everything while it works. */}
+      <UpdateOnLaunch />
     </SafeAreaProvider>
   );
 }
