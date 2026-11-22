@@ -26,7 +26,7 @@ import WeekReviewScreen from './screens/WeekReviewScreen';
 import CommunitiesScreen from './screens/CommunitiesScreen';
 import BottomBar from './components/BottomBar';
 import IntroSplash from './components/IntroSplash';
-import UpdateOnLaunch from './components/UpdateOnLaunch';
+import UpdateOnLaunch, { takeJustUpdated } from './components/UpdateOnLaunch';
 import TourModal from './components/TourModal';
 import TourOverlay from './components/TourOverlay';
 import { tabsLocked, tourEvent, useRun } from './tourRun';
@@ -94,6 +94,10 @@ function TabNavigator() {
 export default function App() {
   // The short logo + pen opening, once per launch.
   const [intro, setIntro] = useState(true);
+  // Just restarted into an update? Then skip the intro: the update screen
+  // finishes with "All set" instead (components/UpdateOnLaunch.js).
+  const [justUpdated, setJustUpdated] = useState(null);
+  useEffect(() => { takeJustUpdated().then(setJustUpdated); }, []);
 
   // Keep salon reminders and the new-episode check current, from app start.
   useEffect(() => {
@@ -181,10 +185,10 @@ export default function App() {
           the part that redraws on an Appearance switch, so it stays open. */}
       {choice ? <TourModal navRef={navRef} /> : null}
       {/* Waits for the saved Appearance (a moment) so it opens in the right colours. */}
-      {intro && choice ? <IntroSplash key={scheme} onDone={() => setIntro(false)} /> : null}
-      {/* A new update from `eas update`: download it and restart into it on
-          this open, instead of the next one. Covers everything while it works. */}
-      <UpdateOnLaunch />
+      {intro && choice && justUpdated === false ? <IntroSplash key={scheme} onDone={() => setIntro(false)} /> : null}
+      {/* A new update from `eas update`: the rings fill while it downloads,
+          then the app restarts into it and finishes with "All set". */}
+      <UpdateOnLaunch justUpdated={justUpdated} />
     </SafeAreaProvider>
   );
 }
