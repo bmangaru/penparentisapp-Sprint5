@@ -19,6 +19,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Updates from 'expo-updates';
 
 const JUST_UPDATED_KEY = 'pp.justUpdated.v1';
+const COVER_BG = '#0E1430';
 const GIVE_UP_MS = 20000;
 const CHECK_MAX_MS = 3000; // a slow or offline check: don't keep the intro waiting
 const MIN_SHOW_MS = 3000; // the rings always take 3 s to fill, even on a fast download
@@ -141,7 +142,12 @@ export default function UpdateOnLaunch({ justUpdated, onChecked }) {
             setTimeout(async () => {
               try {
                 await AsyncStorage.setItem(JUST_UPDATED_KEY, String(Date.now()));
-                await Updates.reloadAsync();
+                // The screen iOS/Android shows during the restart is white
+                // unless told otherwise: make it the same navy, so the
+                // restart is invisible between "Updating" and "All set".
+                await Updates.reloadAsync({
+                  reloadScreenOptions: { backgroundColor: COVER_BG, fade: true, spinner: { enabled: false } },
+                });
               } catch {
                 if (alive) { setPhase(null); checked(); }
               }
@@ -191,7 +197,7 @@ export default function UpdateOnLaunch({ justUpdated, onChecked }) {
 const s = StyleSheet.create({
   cover: {
     flex: 1,
-    backgroundColor: '#0E1430',
+    backgroundColor: COVER_BG,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 32,
