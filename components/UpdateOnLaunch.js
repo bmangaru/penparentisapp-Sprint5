@@ -13,7 +13,7 @@
 // there's no update, or when offline. If the download is slow, it gives up
 // after 20 seconds and lets you carry on: the update then applies next open.
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Modal, StyleSheet, Text } from 'react-native';
+import { Animated, Modal, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Updates from 'expo-updates';
@@ -75,6 +75,10 @@ export default function UpdateOnLaunch({ justUpdated, onChecked }) {
   const [phase, setPhase] = useState(null);
   const [p, setP] = useState(0); // 0..1, how full the rings are
   const [shown, setShown] = useState(false); // the modal is up
+  // After the restart, the first frames: a modal takes a moment to appear,
+  // so the same screen is also drawn straight into the app until it has
+  // (otherwise Home flashes for an instant before "All set").
+  const [bridge, setBridge] = useState(justUpdated !== false);
   const fade = useRef(new Animated.Value(0)).current;
   const checkedOnce = useRef(false);
   function checked() {
@@ -100,7 +104,7 @@ export default function UpdateOnLaunch({ justUpdated, onChecked }) {
     checked();
     setP(1);
     setPhase('allset');
-    const t = setTimeout(() => setPhase(null), ALL_SET_MS);
+    const t = setTimeout(() => { setBridge(false); setPhase(null); }, ALL_SET_MS);
     return () => clearTimeout(t);
   }, [justUpdated]);
 
@@ -158,16 +162,29 @@ export default function UpdateOnLaunch({ justUpdated, onChecked }) {
     return () => { alive = false; clearInterval(tick); clearTimeout(giveUp); };
   }, [justUpdated]);
 
+  // Not just updated: no bridge needed.
+  useEffect(() => { if (justUpdated === false) setBridge(false); }, [justUpdated]);
+
   const allSet = phase === 'allset';
+  const body = (
+    <>
+      <UpdateRings p={allSet || bridge ? 1 : p} />
+      <Text style={s.title}>{allSet || bridge ? 'All set ✓' : 'Updating'}</Text>
+      <Text style={s.sub}>{allSet || bridge ? 'You’re on the newest version of Pen Parentis.' : 'Getting the newest version of Pen Parentis…'}</Text>
+      <Text style={[s.pct, (allSet || bridge) && { opacity: 0 }]}>{Math.round(p * 100)}%</Text>
+    </>
+  );
   return (
-    <Modal visible={shown} animationType="none" transparent statusBarTranslucent presentationStyle="overFullScreen" onRequestClose={() => {}}>
-      <Animated.View style={[s.cover, { opacity: fade }]} accessibilityLiveRegion="polite">
-        <UpdateRings p={p} />
-        <Text style={s.title}>{allSet ? 'All set ✓' : 'Updating'}</Text>
-        <Text style={s.sub}>{allSet ? 'You’re on the newest version of Pen Parentis.' : 'Getting the newest version of Pen Parentis…'}</Text>
-        <Text style={[s.pct, allSet && { opacity: 0 }]}>{Math.round(p * 100)}%</Text>
-      </Animated.View>
-    </Modal>
+    <>
+      {/* Just restarted into an update: drawn in the same frame as the app,
+          until the modal is up. */}
+      {bridge && justUpdated === true ? <View style={[StyleSheet.absoluteFill, s.cover, { zIndex: 10000, elevation: 10000 }]}>{body}</View> : null}
+      <Modal visible={shown} animationType="none" transparent statusBarTranslucent presentationStyle="overFullScreen" onRequestClose={() => {}} onShow={() => setBridge(false)}>
+        <Animated.View style={[s.cover, { opacity: fade }]} accessibilityLiveRegion="polite">
+          {body}
+        </Animated.View>
+      </Modal>
+    </>
   );
 }
 
