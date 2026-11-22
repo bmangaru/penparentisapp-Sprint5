@@ -121,14 +121,23 @@ export const MEDALS_KEY = 'pp.medals.v1';
 // Returns { medals, record, newlyEarned }. The very first run quietly records
 // what's already earned (no pop-up for old writing); after that, any new tier
 // comes back in `newlyEarned` exactly once.
-export async function syncMedals(data) {
+// `since` (optional): a medal record read earlier (see readMedalRecord). New
+// tiers are then counted from it, so a save still gets its celebration even
+// if something else (the tour finishing a chapter, say) synced in between.
+export async function readMedalRecord() {
+  return readJSON(MEDALS_KEY, null);
+}
+
+export async function syncMedals(data, since) {
   const { sessions, dailyGoals, goals } = data || (await loadAll());
   const tour = await readJSON(TOUR_KEY, {});
   const medals = allMedalProgress(sessions, dailyGoals, goals, { tour: Object.keys(tour?.ever || tour?.done || {}).filter((id) => TOUR_CHAPTER_IDS.includes(id)).length });
   const stored = await readJSON(MEDALS_KEY, null);
-  const { record, newlyEarned, changed } = diffMedals(medals, stored || {});
+  const { record, changed } = diffMedals(medals, stored || {});
   if (!stored || changed) await AsyncStorage.setItem(MEDALS_KEY, JSON.stringify(record));
-  return { medals, record, newlyEarned: stored ? newlyEarned : [] };
+  const base = since !== undefined ? since : stored;
+  const newlyEarned = base ? diffMedals(medals, base).newlyEarned : [];
+  return { medals, record, newlyEarned };
 }
 
 export async function deleteDay(key) {

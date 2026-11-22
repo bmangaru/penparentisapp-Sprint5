@@ -347,7 +347,7 @@ export const CHAPTERS = [
         },
       },
       {
-        target: 'cal.grid', tab: 'Calendar', inline: 'cal.grid', info: true, look: true, section: 'Your writing calendar', calView: 'rings', offNote: offInTour('The days', true),
+        target: 'cal.grid', tab: 'Calendar', inline: 'cal.grid', info: true, look: true, section: 'Calendar', calView: 'rings', offNote: offInTour('The days', true),
         text: 'Each day’s progress is shown as its own set of rings. It shows four weeks at a time: two weeks back, the current week, and next week. ‹ Earlier and Later › move between weeks, and Current week brings you back. When the next event is further ahead, a note tells you how many days away it is. A gold date with a ★ marks a salon or event day, on every calendar. Tap a past day to read what you wrote that day.',
       },
       {

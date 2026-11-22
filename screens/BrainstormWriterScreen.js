@@ -36,7 +36,7 @@ import { colors, radius, space, themed, dk, isDark } from '../theme';
 import {
   anchorAt, appRatingFor, cleanAnswers, countWords, createWordCounter, editRange, pruneAnswers, shiftAnswers, dayKey, dailyPct, goalForDay, sessionsOnDay, summarize, textToContinue,
 } from '../writingLogic';
-import { loadAll, saveSession, shareWriting, syncMedals } from '../writingStore';
+import { loadAll, saveSession, shareWriting, readMedalRecord, syncMedals } from '../writingStore';
 import { MEDALS, TIER_LABEL, liveMedalStats, medalStats, nextMedals, reachNudge, reachTitle, summaryRow, summaryRows, textStats } from '../medals';
 import { monthKeyOf, monthProgress, monthTiersCrossed, monthWords } from '../monthMedals';
 import { LEVEL_LABEL, nextLevel, nextPrompt, promptForDay } from '../prompts';
@@ -488,10 +488,16 @@ export default function BrainstormWriterScreen({ navigation, route }) {
     saved.current = true;
     clearTimeout(autosave.current);
     await draftSaving.current;
+    // Medals as they stood before this save: new tiers are counted from here,
+    // so nothing else that syncs medals meanwhile (the tour finishing a
+    // chapter on this save, say) can use up this session's celebration.
+    const medalsBefore = await readMedalRecord();
     await saveSession(rec);
     setSaveState('saved');
+    const { newlyEarned: earned, medals } = await syncMedals(undefined, medalsBefore);
+    // Tour Guide tiers show on the tour's own chapter card instead.
+    const newlyEarned = earned.filter((m) => m.id !== 'tour');
     tourEvent('session-saved');
-    const { newlyEarned, medals } = await syncMedals();
     // The Tour Guide medal isn't moved by writing: count it as it is now, so
     // it never shows up as "+4 chapters" in a session's summary.
     const tourNow = medals.find((m) => m.id === 'tour')?.value;
