@@ -30,14 +30,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SessionDoneSheet from '../components/SessionDoneSheet';
 import MedalPopup from '../components/MedalPopup';
 import LiveRings from '../components/LiveRings';
-import Medal from '../components/Medal';
-import { MedalBar } from '../components/MedalProgress';
 import { colors, radius, space, themed, dk, isDark } from '../theme';
 import {
   anchorAt, appRatingFor, cleanAnswers, countWords, createWordCounter, editRange, pruneAnswers, shiftAnswers, dayKey, dailyPct, goalForDay, sessionsOnDay, summarize, textToContinue,
 } from '../writingLogic';
 import { loadAll, saveSession, shareWriting, readMedalRecord, syncMedals } from '../writingStore';
-import { MEDALS, TIER_LABEL, liveMedalStats, medalStats, nextMedals, reachNudge, reachTitle, summaryRow, summaryRows, textStats } from '../medals';
+import { medalStats, nextMedals, summaryRow, summaryRows } from '../medals';
 import { monthKeyOf, monthProgress, monthTiersCrossed, monthWords } from '../monthMedals';
 import { LEVEL_LABEL, nextLevel, nextPrompt, promptForDay } from '../prompts';
 import usePromptLevel, { LEVEL_STYLE } from '../components/usePromptLevel';
@@ -330,41 +328,8 @@ export default function BrainstormWriterScreen({ navigation, route }) {
     count: earlierToday.count + 1, // this session counts toward the sessions ring
   };
   const pct = dailyPct(dailyGoal, todayTotals);
-  // ── "Almost there!": a medal truly within reach this session ──────────────
-  // Live medal totals = before this session + what you've written since.
-  const startStats = useMemo(() => textStats(startText.current), [ready]);
-  const nowText = useMemo(() => textStats(text), [text]);
-  const liveStats = medalBase.current
-    ? liveMedalStats(
-      medalBase.current.stats,
-      { words: liveWords, seconds },
-      Object.fromEntries(Object.keys(nowText).map((k) => [k, nowText[k] - startStats[k]])),
-      pct,
-      medalBase.current.goalMetBefore,
-    )
-    : null;
-  const [reach, setReach] = useState(null); // { id, tier, target, from }
-  const reachShown = useRef(new Set()); // once per medal per session
-  const reachTimer = useRef(null);
-  const canReach = ready && !!liveStats && !sheet && !prompt && !focus && !menuOpen;
-  useEffect(() => {
-    if (!canReach || reach) return;
-    const r = reachNudge(liveStats, reachShown.current, pct, medalBase.current.goalMetBefore);
-    if (!r) return;
-    reachShown.current.add(r.id);
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setReach(r);
-    clearTimeout(reachTimer.current);
-    reachTimer.current = setTimeout(hideReach, 6000);
-  }, [canReach, liveWords, seconds, text]);
-  function hideReach() {
-    clearTimeout(reachTimer.current);
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setReach(null);
-  }
-  useEffect(() => () => clearTimeout(reachTimer.current), []);
-  // A sheet, the prompt or the Aa menu opening hides it.
-  useEffect(() => { if (reach && !canReach) hideReach(); }, [canReach]);
+  // (The "Almost there!" medal note while writing was removed: it
+  // cluttered the page. New medals still celebrate when you finish.)
 
   const STUCK_AFTER = 45; // seconds without typing
   const showNudge = ready && !prompt && !nudgeOff && !paused && !sheet && seconds - lastTypedAt.current >= STUCK_AFTER;
@@ -591,7 +556,6 @@ export default function BrainstormWriterScreen({ navigation, route }) {
       {!focus ? <LiveRings goal={dailyGoal} totals={todayTotals} clock={paused ? 'paused' : 'running'} /> : null}
 
       {/* (Not during the app tour, so it can't crowd the tour's tip.) */}
-      {reach && liveStats && !tourRun ? <ReachNote reach={reach} stats={liveStats} onClose={hideReach} /> : null}
 
       {/* Paused (by you or after a quiet minute): typing picks it back up.
           Shown even in Focus mode, since the clock matters there too. */}
@@ -801,42 +765,7 @@ function SaveBadge({ state }) {
   );
 }
 
-// "Almost there! 12 more words …and you'll earn Silver Wordsmith." Its bar
-// fills live as you type. If you get there while it's showing, it says so.
-function ReachNote({ reach, stats, onClose }) {
-  const medal = MEDALS.find((m) => m.id === reach.id);
-  const value = stats[reach.id] || 0;
-  const done = value >= reach.target;
-  const toGo = Math.max(0, reach.target - value);
-  const prize = `${TIER_LABEL[reach.tier]} ${medal.name}`;
-  return (
-    <View style={s.reach} accessibilityLiveRegion="polite">
-      <Medal medal={medal} tier={done ? reach.tier : reach.from} size={38} />
-      <View style={{ flex: 1 }}>
-        <Text style={s.reachTitle}>{done ? `✦ ${prize}!` : `Almost there! ${reachTitle(medal, toGo)}`}</Text>
-        <Text style={s.reachSub}>
-          {done ? 'It\u2019ll pop up when you finish.' : <>…and you'll earn <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{prize}</Text>.</>}
-        </Text>
-        <View style={{ marginTop: 3 }}>
-          <MedalBar now={Math.min(100, (value / reach.target) * 100)} tier={done ? reach.tier : reach.from} dark height={7} />
-        </View>
-      </View>
-      <Pressable onPress={onClose} hitSlop={10} style={{ alignSelf: 'flex-start' }} accessibilityRole="button" accessibilityLabel="Close">
-        <Text style={s.reachX}>✕</Text>
-      </Pressable>
-    </View>
-  );
-}
-
 const s = themed(() => ({
-  reach: {
-    flexDirection: 'row', alignItems: 'center', gap: 11, marginHorizontal: space.lg, marginTop: 8,
-    backgroundColor: colors.ink, borderRadius: 16, paddingVertical: 11, paddingHorizontal: 12,
-    shadowColor: '#0A1633', shadowOpacity: 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6,
-  },
-  reachTitle: { fontSize: 14, fontWeight: '800', color: '#FFFFFF' },
-  reachSub: { fontSize: 12, color: '#C9D1E6', marginTop: 1 },
-  reachX: { fontSize: 13, color: '#8F9AB8' },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, paddingBottom: 10 },
   close: { fontSize: 28, color: colors.muted, lineHeight: 28 },
   nudge: {
