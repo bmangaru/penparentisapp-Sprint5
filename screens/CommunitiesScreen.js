@@ -142,7 +142,14 @@ function AirtableView() {
 // The credits, centred like the end of a film: the app's developers first,
 // then the faculty who supported the project, in one section.
 const CREDITS = {
-  developers: ['Brian Mangaru', 'Rony Castillo', 'Rafael Mendoza', 'Nala Hamer'],
+  // A developer with a `linkedin` link shows the LinkedIn mark, and tapping
+  // the name opens their profile. Add the others' links here when they have them.
+  developers: [
+    { name: 'Brian Mangaru', linkedin: 'https://www.linkedin.com/in/brian-mangaru-40a955290' },
+    { name: 'Rony Castillo' },
+    { name: 'Rafael Mendoza' },
+    { name: 'Nala Hamer' },
+  ],
   faculty: [
     { name: 'Dr. Li-Chiou Chen', role: 'Professor, Interim Dean' },
     { name: 'Dr. Tom Schmidt', role: 'Clinical Assistant Professor' },
@@ -151,6 +158,7 @@ const CREDITS = {
 
 // Also shown at the end of the app tour.
 export function Credits() {
+  const LINKEDIN = isDark() ? '#70B5F9' : '#0A66C2'; // LinkedIn's blue, lighter on dark
   return (
     <View style={s.credits} accessibilityRole="summary">
       <View style={s.rule} />
@@ -159,7 +167,25 @@ export function Credits() {
       <Text style={s.dept}>Seidenberg School of CSIS</Text>
 
       <Text style={[s.kicker, s.group]}>DEVELOPERS OF THE APP</Text>
-      {CREDITS.developers.map((n) => <Text key={n} style={s.dev}>{n}</Text>)}
+      {CREDITS.developers.map((d) => (d.linkedin ? (
+        <Pressable
+          key={d.name}
+          onPress={() => openLink(d.linkedin)}
+          accessibilityRole="link"
+          accessibilityLabel={`${d.name} on LinkedIn`}
+          accessibilityHint="Opens their LinkedIn profile"
+          hitSlop={6}
+          style={({ pressed }) => [s.devLink, pressed && { opacity: 0.6 }]}
+        >
+          <Text style={[s.dev, s.devLinked]}>{d.name}</Text>
+          <Ionicons name="logo-linkedin" size={17} color={LINKEDIN} />
+        </Pressable>
+      ) : (
+        <Text key={d.name} style={s.dev}>{d.name}</Text>
+      )))}
+      {CREDITS.developers.some((d) => d.linkedin) ? (
+        <Text style={s.devNote}>Tap a name with <Text style={{ color: LINKEDIN, fontWeight: '800' }}>in</Text> to connect on LinkedIn</Text>
+      ) : null}
 
       <Text style={[s.kicker, s.group]}>FACULTY</Text>
       {CREDITS.faculty.map((f, i) => (
@@ -198,6 +224,9 @@ const s = themed(() => ({
   person: { fontSize: 15, fontWeight: '700', color: colors.ink, textAlign: 'center' },
   role: { fontSize: 12.5, color: colors.muted, marginTop: 1 },
   dev: { fontSize: 14.5, fontWeight: '600', color: colors.ink, lineHeight: 26 },
+  devLink: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  devLinked: { textDecorationLine: 'underline', textDecorationColor: colors.line },
+  devNote: { fontSize: 11.5, color: colors.muted, marginTop: 6, textAlign: 'center' },
   thanks: { fontSize: 12, fontStyle: 'italic', color: colors.muted, marginTop: 20 },
 
   secRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.md },
