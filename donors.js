@@ -22,7 +22,7 @@ export const DONORS = [
   'BCSWebstudio (Bronius M.)',
   'Michael C. Allen & Co., CPAs PLLC',
   'The John A. Hartford Foundation',
-  'Pace University, Seidenberg School of Computer Science and Information Systems',
+  'Pace University Seidenberg School of CSIS',
   // People
   'Emily Ann P.',
   'The family of Eric & Michelle H.',

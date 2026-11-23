@@ -155,7 +155,7 @@ export function Credits() {
       <View style={s.rule} />
       <Text style={s.kicker}>CREDITS</Text>
       <Text style={[s.school, { marginTop: 12 }]}>Pace University</Text>
-      <Text style={s.dept}>Seidenberg School of Computer Science{'\n'}and Information Systems</Text>
+      <Text style={s.dept}>Seidenberg School of CSIS</Text>
 
       <Text style={[s.kicker, s.group]}>DEVELOPERS OF THE APP</Text>
       {CREDITS.developers.map((n) => <Text key={n} style={s.dev}>{n}</Text>)}
