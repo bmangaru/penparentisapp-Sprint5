@@ -14,7 +14,7 @@
 // and a soft glowing edge on the logo tile.
 
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Animated, Easing, AccessibilityInfo, Platform, Image } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Animated, Easing, AccessibilityInfo, Platform, Image, useWindowDimensions } from 'react-native';
 import Svg, { G, Rect, Polygon } from 'react-native-svg';
 import { useFonts, Caveat_600SemiBold } from '@expo-google-fonts/caveat';
 import { colors, themed, dk, isDark } from '../theme';
@@ -28,11 +28,20 @@ export const TIP = { x: 11, y: 45 }; // where the point is inside the drawing (a
 // reports for the text, so the reveal runs this much further to show it all.
 const OVERHANG = 16;
 const DOT_GAP = 8;   // space between the end of "write" and the full stop
+// The handwriting is drawn like a logo: always the same size, whatever the
+// phone's Text Size or Bold Text setting (bigger text used to push the "g"
+// of "parenting" below its box and cut it off). Only a narrow screen (the
+// smallest iPhones) makes it a little smaller so it always fits across.
+const TAG_SIZE = 32;
+const BOX_H = 58;    // room under the line for the g's tail, at any size
 
 export default function IntroSplash({ onDone, hold = false }) {
   const [fontsLoaded, fontError] = useFonts({ Caveat_600SemiBold });
   const fontReady = fontsLoaded || !!fontError;
   const [textW, setTextW] = useState(0);
+  const { width: screenW } = useWindowDimensions();
+  const tagSize = Math.min(TAG_SIZE, Math.floor((screenW - 72) / 8.6));
+  const k = tagSize / TAG_SIZE; // the full stop and pen sit relative to the line
   const [reduceMotion, setReduceMotion] = useState(null);
 
   const logo = useRef(new Animated.Value(0)).current;   // 0 → 1 pop in
@@ -136,24 +145,24 @@ export default function IntroSplash({ onDone, hold = false }) {
 
         <View style={s.line}>
           {/* Measures the tagline's full width (never shown). */}
-          <Text style={[s.tag, font, s.measure]} numberOfLines={1} onLayout={(e) => setTextW(Math.ceil(e.nativeEvent.layout.width))}>{TAGLINE}</Text>
+          <Text allowFontScaling={false} style={[s.tag, font, { fontSize: tagSize }, s.measure]} numberOfLines={1} onLayout={(e) => setTextW(Math.ceil(e.nativeEvent.layout.width))}>{TAGLINE}</Text>
 
-          <View style={{ width: textW + OVERHANG + DOT_GAP + 8, height: 46 }}>
-            <Animated.View style={{ width: revealW, height: 46, overflow: 'hidden' }}>
+          <View style={{ width: textW + OVERHANG + DOT_GAP + 8, height: BOX_H }}>
+            <Animated.View style={{ width: revealW, height: BOX_H, overflow: 'hidden' }}>
               {/* Room on the right so nothing is clipped, even at the end. */}
-              <Text style={[s.tag, font, { paddingRight: OVERHANG }]} numberOfLines={1}>{TAGLINE}</Text>
+              <Text allowFontScaling={false} style={[s.tag, font, { fontSize: tagSize, paddingRight: OVERHANG }]} numberOfLines={1}>{TAGLINE}</Text>
             </Animated.View>
-            <Animated.View style={[s.dot, { left: textW + DOT_GAP, transform: [{ scale: dot }] }]} />
+            <Animated.View style={[s.dot, { left: textW + DOT_GAP, top: Math.round(29 * k), transform: [{ scale: dot }] }]} />
             <Animated.View
               pointerEvents="none"
-              style={[s.pen, { opacity: penOn, transform: [{ translateX: penX }, { translateY: penY }, { rotate: penTurn }] }]}
+              style={[s.pen, { top: 30 * k - TIP.y + 4, opacity: penOn, transform: [{ translateX: penX }, { translateY: penY }, { rotate: penTurn }] }]}
             >
               <BlackPen />
             </Animated.View>
           </View>
         </View>
       </Pressable>
-      <Text style={s.skip}>tap to skip</Text>
+      <Text style={s.skip} maxFontSizeMultiplier={1.4}>tap to skip</Text>
     </Animated.View>
   );
 }
