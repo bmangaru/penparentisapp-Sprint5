@@ -4,7 +4,8 @@
 // "Write with this" calls onWrite(prompt).
 
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Platform } from 'react-native';
+import { View, StyleSheet, Pressable, Platform } from 'react-native';
+import { Text } from './AppText';
 import { colors, lift, radius, themed } from '../theme';
 import { LEVEL_LABEL, nextLevel, nextPrompt, promptForDay } from '../prompts';
 import usePromptLevel, { LEVEL_STYLE } from './usePromptLevel';

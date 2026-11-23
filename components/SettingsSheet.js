@@ -13,7 +13,8 @@
 // the same page (keepSettingsOpen).
 
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable, Switch, TextInput, Linking, Image } from 'react-native';
+import { View, Pressable, Switch, Linking, Image } from 'react-native';
+import { Text, TextInput } from './AppText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import Sheet from './Sheet';
@@ -94,10 +95,10 @@ function Row({ icon, iconBg, title, sub, value, onPress, right, chevron = true, 
     <View style={[s.row, icon && s.bigRow, disabled && { opacity: 0.45 }]}>
       {icon ? <View style={[s.ico, { backgroundColor: iconBg || BLUE }]}><Ionicons name={icon} size={21} color="#FFFFFF" /></View> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={s.rowTitle} numberOfLines={1}>{title}</Text>
+        <Text style={s.rowTitle} numberOfLines={2}>{title}</Text>
         {sub ? <Text style={s.rowSub} numberOfLines={2}>{sub}</Text> : null}
       </View>
-      {value ? <Text style={s.value} numberOfLines={1}>{value}</Text> : null}
+      {value ? <Text style={s.value} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{value}</Text> : null}
       {right}
       {onPress && chevron ? <Ionicons name="chevron-forward" size={17} color={colors.muted} /> : null}
     </View>
@@ -129,7 +130,7 @@ function Example({ title, body, when, actions }) {
       <View style={s.egIcon}><Image source={require('../assets/pen-icon.png')} style={{ width: 28, height: 28 }} resizeMode="cover" accessibilityIgnoresInvertColors /></View>
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          <Text style={s.egTitle} numberOfLines={1}>{title}</Text>
+          <Text style={s.egTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{title}</Text>
           <Text style={s.egWhen}>{when}</Text>
         </View>
         <Text style={s.egBody}>{body}</Text>

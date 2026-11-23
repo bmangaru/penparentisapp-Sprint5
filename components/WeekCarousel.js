@@ -3,7 +3,8 @@
 // which opens this week's summary. Earlier weeks: the Calendar.
 
 import React from 'react';
-import { Text, Pressable } from 'react-native';
+import { Pressable } from 'react-native';
+import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import WeekRings from './WeekRings';
 import { colors, themed } from '../theme';

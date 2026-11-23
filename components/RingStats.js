@@ -12,7 +12,8 @@
 // Motion setting on, everything appears already filled.
 
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Animated, AccessibilityInfo } from 'react-native';
+import { View, StyleSheet, Animated, AccessibilityInfo } from 'react-native';
+import { Text } from './AppText';
 import Rings, { RING_COLORS } from './Rings';
 import { overMultiple, timeClock } from '../writingLogic';
 import { themed } from '../theme';
@@ -107,7 +108,7 @@ export function Line({ name, color, value, of, pct, bar, noGoal, segments }) {
       <View style={s.lineTop}>
         <Text style={[s.name, { color }]}>{name}</Text>
         <View style={s.valueRow}>
-          <Text style={s.value} numberOfLines={1}>
+          <Text style={s.value} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
             {value}
             <Text style={s.of}>{of != null ? ` of ${of}` : noGoal ? `  ·  ${noGoal}` : ''}{closed ? '  ✓' : ''}</Text>
           </Text>

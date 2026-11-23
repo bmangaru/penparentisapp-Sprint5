@@ -13,7 +13,8 @@
 //     ("313 of 500 words" … Diamond 10,000), so it's clear words are what count
 
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
+import { Text } from './AppText';
 import Svg, { Circle } from 'react-native-svg';
 import Face from './Face';
 import Medal from './Medal';
@@ -72,7 +73,7 @@ export function FeelingsCard({ mix, monthName }) {
   return (
     <View style={s.card}>
       <View style={s.head}>
-        <Text style={s.title} numberOfLines={1}>How you felt · {monthName}</Text>
+        <Text style={s.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>How you felt · {monthName}</Text>
         {mix.total ? <Text style={s.chip}>{mix.total} picked</Text> : null}
       </View>
       <View style={s.body}>

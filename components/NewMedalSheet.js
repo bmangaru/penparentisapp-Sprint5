@@ -4,7 +4,8 @@
 // Shows the biggest new tier; if several were earned at once, says so.
 
 import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Pressable, Animated } from 'react-native';
+import { View, StyleSheet, Pressable, Animated } from 'react-native';
+import { Text } from './AppText';
 import Sheet from './Sheet';
 import Medal, { TIER_STYLE } from './Medal';
 import { colors, radius, space, themed } from '../theme';

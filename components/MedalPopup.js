@@ -20,7 +20,8 @@
 // every tier gets Share, to send it to someone later).
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, Modal, Animated, Easing, Linking, Alert, Share, Dimensions, AccessibilityInfo } from 'react-native';
+import { View, Pressable, Modal, Animated, Easing, Linking, Alert, Share, Dimensions, AccessibilityInfo } from 'react-native';
+import { Text } from './AppText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

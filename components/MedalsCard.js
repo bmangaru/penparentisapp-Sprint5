@@ -3,7 +3,8 @@
 // a way into the full Medals page.
 
 import React from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
+import { Text } from './AppText';
 import Medal from './Medal';
 import { colors, lift, radius, space, themed } from '../theme';
 import { TIER_LABEL, TOTAL_TIERS, almostThere, latestEarned, tierCounts, tierBarColor } from '../medals';
@@ -38,7 +39,7 @@ export default function MedalsCard({ medals, record, onPress }) {
         {close && (
           <View style={s.close}>
             <View style={s.closeHead}>
-              <Text style={s.closeTitle} numberOfLines={1}>
+              <Text style={s.closeTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
                 Almost there: {close.nextTier === 'bronze' ? close.name : `${TIER_LABEL[close.nextTier]} ${close.name}`}
               </Text>
               <Text style={s.closeToGo}>{close.toGoText}</Text>

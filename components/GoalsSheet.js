@@ -3,7 +3,8 @@
 // writing days and no weekly goal.
 
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Animated } from 'react-native';
+import { View, StyleSheet, Pressable, Animated } from 'react-native';
+import { Text } from './AppText';
 import { PadValue, useNumberPad } from './NumberPad';
 import Sheet from './Sheet';
 import TourTarget from './TourTarget';

@@ -13,7 +13,8 @@
 // there's no update, or when offline. If the download is slow, it gives up
 // after 20 seconds and lets you carry on: the update then applies next open.
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Modal, StyleSheet, Text, View } from 'react-native';
+import { Animated, Modal, StyleSheet, View } from 'react-native';
+import { Text } from './AppText';
 import Svg, { Circle, G } from 'react-native-svg';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Updates from 'expo-updates';

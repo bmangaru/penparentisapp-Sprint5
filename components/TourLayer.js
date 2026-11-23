@@ -12,8 +12,9 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  View, Text, Pressable, StyleSheet, Image, Animated, Easing, Keyboard, Platform, PanResponder, useWindowDimensions,
+  View, Pressable, StyleSheet, Image, Animated, Easing, Keyboard, Platform, PanResponder, useWindowDimensions,
 } from 'react-native';
+import { Text } from './AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFonts, Caveat_600SemiBold } from '@expo-google-fonts/caveat';
@@ -578,7 +579,7 @@ export function Bubble({ run, step, lost, inline, off, onFind }) {
   return (
     <View style={[c.bubble, d && c.bubbleDark, inline && c.bubbleInline]} accessibilityLiveRegion="polite">
       <View style={c.head}>
-        <Text style={[c.kick, d && { color: '#E7B85A' }]} numberOfLines={1}>{sec ? `${sec.num} · ${sec.title.toUpperCase()}` : `CHAPTER ${run.ch + 1} · ${chapter.title.toUpperCase()}`}</Text>
+        <Text style={[c.kick, d && { color: '#E7B85A' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{sec ? `${sec.num} · ${sec.title.toUpperCase()}` : `CHAPTER ${run.ch + 1} · ${chapter.title.toUpperCase()}`}</Text>
         <View style={c.dots}>
           {steps.map((_, i) => <View key={i} style={[c.dot, d && { backgroundColor: 'rgba(255,255,255,0.22)' }, i < at && c.dotDone, i === at && c.dotOn, i === at && d && { backgroundColor: '#9DB4FF' }]} />)}
         </View>
@@ -728,8 +729,8 @@ function PausedCard({ run, slim }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Ionicons name={ok ? 'checkbox' : 'square-outline'} size={20} color={ok ? '#2E7D4F' : '#0A1633'} />
           <View style={{ flex: 1 }}>
-            <Text style={[c.pausedSub, { fontSize: 10.5, fontWeight: '800', letterSpacing: 0.8 }]} numberOfLines={1}>{ok ? 'GOAL REACHED ✓' : 'TOUR HIDDEN · GOAL'}</Text>
-            <Text style={[c.pausedTitle, { fontSize: 13.5 }, ok && { color: '#2E7D4F' }]} numberOfLines={1}>{goal}</Text>
+            <Text style={[c.pausedSub, { fontSize: 10.5, fontWeight: '800', letterSpacing: 0.8 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{ok ? 'GOAL REACHED ✓' : 'TOUR HIDDEN · GOAL'}</Text>
+            <Text style={[c.pausedTitle, { fontSize: 13.5 }, ok && { color: '#2E7D4F' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{goal}</Text>
           </View>
           {cont()}
           {exit}
@@ -739,7 +740,7 @@ function PausedCard({ run, slim }) {
     return (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Ionicons name={ok ? 'checkmark-circle' : 'pause-circle'} size={17} color={ok ? '#2E7D4F' : '#0A1633'} />
-        <Text style={[c.pausedTitle, { flex: 1, fontSize: 13.5 }, ok && { color: '#2E7D4F' }]} numberOfLines={1}>{ok ? 'Goal reached!' : 'Tour hidden'}</Text>
+        <Text style={[c.pausedTitle, { flex: 1, fontSize: 13.5 }, ok && { color: '#2E7D4F' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{ok ? 'Goal reached!' : 'Tour hidden'}</Text>
         {cont()}
         {exit}
       </View>
@@ -751,7 +752,7 @@ function PausedCard({ run, slim }) {
         <Ionicons name="pause-circle" size={18} color="#0A1633" />
         <View style={{ flex: 1 }}>
           <Text style={c.pausedTitle}>Tour paused</Text>
-          <Text style={c.pausedSub} numberOfLines={1}>You were on {where}</Text>
+          <Text style={c.pausedSub} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>You were on {where}</Text>
         </View>
       </View>
       <View style={c.pausedRow}>
@@ -838,7 +839,15 @@ const TAGLINE = 'parenting done, write';
 const OVERHANG = 16;
 const DOT_GAP = 8;
 
+// Drawn like the logo: always the same size, whatever the phone's Text Size
+// or Bold Text (bigger text cut off the "g"); a little smaller on the
+// narrowest iPhones so it fits inside the card.
+const TAG_BOX_H = 58;
+
 function WrittenTagline({ play }) {
+  const { width: screenW } = useWindowDimensions();
+  const tagSize = Math.min(32, Math.floor((screenW - 110) / 8.6));
+  const k = tagSize / 32;
   const [fontsLoaded, fontError] = useFonts({ Caveat_600SemiBold });
   const fontReady = fontsLoaded || !!fontError;
   const [textW, setTextW] = useState(0);
@@ -878,13 +887,13 @@ function WrittenTagline({ play }) {
   const penTurn = wobble.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-4deg'] });
   return (
     <View style={{ alignItems: 'center', marginTop: 22 }}>
-      <Text style={[c.tag, font, { color: ink }, c.measure]} numberOfLines={1} onLayout={(e) => setTextW(Math.ceil(e.nativeEvent.layout.width))}>{TAGLINE}</Text>
-      <View style={{ width: textW + OVERHANG + DOT_GAP + 8, height: 46 }}>
-        <Animated.View style={{ width: revealW, height: 46, overflow: 'hidden' }}>
-          <Text style={[c.tag, font, { color: ink, paddingRight: OVERHANG }]} numberOfLines={1}>{TAGLINE}</Text>
+      <Text allowFontScaling={false} style={[c.tag, font, { color: ink, fontSize: tagSize }, c.measure]} numberOfLines={1} onLayout={(e) => setTextW(Math.ceil(e.nativeEvent.layout.width))}>{TAGLINE}</Text>
+      <View style={{ width: textW + OVERHANG + DOT_GAP + 8, height: TAG_BOX_H }}>
+        <Animated.View style={{ width: revealW, height: TAG_BOX_H, overflow: 'hidden' }}>
+          <Text allowFontScaling={false} style={[c.tag, font, { color: ink, fontSize: tagSize, paddingRight: OVERHANG }]} numberOfLines={1}>{TAGLINE}</Text>
         </Animated.View>
-        <Animated.View style={[c.tagDot, { backgroundColor: ink, left: textW + DOT_GAP, transform: [{ scale: dot }] }]} />
-        <Animated.View pointerEvents="none" style={[c.pen, { opacity: penOn, transform: [{ translateX: penX }, { translateY: penY }, { rotate: penTurn }] }]}>
+        <Animated.View style={[c.tagDot, { backgroundColor: ink, left: textW + DOT_GAP, top: Math.round(29 * k), transform: [{ scale: dot }] }]} />
+        <Animated.View pointerEvents="none" style={[c.pen, { top: 30 * k - TIP.y + 4, opacity: penOn, transform: [{ translateX: penX }, { translateY: penY }, { rotate: penTurn }] }]}>
           <BlackPen />
         </Animated.View>
       </View>

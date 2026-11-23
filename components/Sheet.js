@@ -11,7 +11,8 @@
 // onBack: a ‹ back button before the title (a page inside the sheet).
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Modal, View, Text, Pressable, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
+import { Modal, View, Pressable, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
+import { Text } from './AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import TourTarget from './TourTarget';
@@ -68,7 +69,7 @@ export default function Sheet({ visible, onClose, title, subtitle, children, foo
                 <TourTarget id={tourId ? `${tourId}.back` : null}>
                   <Pressable onPress={onBack} style={s.backBtn} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Back to ${backLabel}`}>
                     <Ionicons name="chevron-back" size={19} color={colors.royal} />
-                    <Text style={s.backText} numberOfLines={1}>{backLabel}</Text>
+                    <Text style={s.backText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{backLabel}</Text>
                   </Pressable>
                 </TourTarget>
               </View>

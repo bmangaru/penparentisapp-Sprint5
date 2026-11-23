@@ -14,7 +14,8 @@
 // and a soft glowing edge on the logo tile.
 
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Animated, Easing, AccessibilityInfo, Platform, Image, useWindowDimensions } from 'react-native';
+import { View, StyleSheet, Pressable, Animated, Easing, AccessibilityInfo, Platform, Image, useWindowDimensions } from 'react-native';
+import { Text } from './AppText';
 import Svg, { G, Rect, Polygon } from 'react-native-svg';
 import { useFonts, Caveat_600SemiBold } from '@expo-google-fonts/caveat';
 import { colors, themed, dk, isDark } from '../theme';

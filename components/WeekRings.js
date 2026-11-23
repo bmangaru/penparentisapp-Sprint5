@@ -4,7 +4,8 @@
 // title / meta / footer: the same card for "Last week" (Brainstorm's carousel).
 
 import React from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
+import { Text } from './AppText';
 import Rings from './Rings';
 import { colors, lift, themed } from '../theme';
 import { timeClock, timeLabel } from '../writingLogic';
@@ -37,7 +38,7 @@ export default function WeekRings({ week, onPressDay, title = 'This week', meta 
               minutes={d.rings.minutes} words={d.rings.words} sessions={d.rings.sessions}
               faded={d.future} size={38}
             />
-            <Text style={s.note}>{d.isToday ? 'today' : d.rest ? '🌙 rest' : d.off ? 'rest' : ''}</Text>
+            <Text style={s.note} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.2}>{d.isToday ? 'today' : d.rest ? '🌙 rest' : d.off ? 'rest' : ''}</Text>
           </Pressable>
         ))}
       </View>
@@ -55,7 +56,7 @@ export default function WeekRings({ week, onPressDay, title = 'This week', meta 
 function Total({ n, label, unit, divider }) {
   return (
     <View style={[s.totalBox, divider && s.divider]}>
-      <Text style={s.totalN} numberOfLines={1}>{n}</Text>
+      <Text style={s.totalN} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{n}</Text>
       <Text style={s.totalL}>{label}{unit ? <Text style={s.totalU}> {unit}</Text> : null}</Text>
     </View>
   );
@@ -70,7 +71,7 @@ const s = themed(() => ({
   day: { flex: 1, alignItems: 'center', gap: 4, minHeight: 44 },
   label: { fontSize: 11, fontWeight: '600', color: colors.muted },
   labelToday: { color: colors.royal, fontWeight: '800' },
-  note: { fontSize: 10, color: colors.muted, height: 13 },
+  note: { fontSize: 10, color: colors.muted, minHeight: 13 }, // grows with bigger text instead of clipping it
   rule: { height: 1, backgroundColor: colors.line },
   totals: { flexDirection: 'row' },
   totalBox: { flex: 1, alignItems: 'center' },

@@ -4,7 +4,8 @@
 // done. ⚙ Settings → The app tour brings the tour back any time.
 
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
+import { Text } from './AppText';
 import Medal from './Medal';
 import { CHAPTER_IDS } from './TourContent';
 import { colors, radius, themed } from '../theme';

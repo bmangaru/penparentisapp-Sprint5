@@ -6,7 +6,8 @@
 // and once a day as "What's your goal today?" (mode 'daily').
 
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
+import { Text } from './AppText';
 import Sheet from './Sheet';
 import Rings from './Rings';
 import TourTarget from './TourTarget';

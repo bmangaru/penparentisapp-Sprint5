@@ -6,7 +6,8 @@
 import React, { useEffect, useState } from 'react';
 import Cycler from './Cycler';
 import { isTourTarget, tourEvent, useRun } from '../tourRun';
-import { View, Text, Pressable, Image, ActivityIndicator, Linking } from 'react-native';
+import { View, Pressable, Image, ActivityIndicator, Linking } from 'react-native';
+import { Text } from './AppText';
 import * as WebBrowser from 'expo-web-browser';
 import { colors, isDark, radius, themed } from '../theme';
 import { BLOG_URL, loadBlog, postDate } from '../blogService';

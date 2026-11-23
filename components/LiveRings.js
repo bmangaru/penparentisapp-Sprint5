@@ -5,7 +5,8 @@
 // No animation of its own — it just redraws as the numbers change.
 
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Text } from './AppText';
 import Rings, { RING_LABEL } from './Rings';
 import { colors, radius, space, themed } from '../theme';
 import { ringProgress, timeClock } from '../writingLogic';
@@ -17,7 +18,7 @@ function Cell({ name, color, value, goal, pct, clock }) {
     <View style={s.cell}>
       <Text style={[s.name, { color }]}>{name}</Text>
       <View style={s.valueRow}>
-        <Text style={[s.value, done && s.done, stopped && s.stopped]} numberOfLines={1}>
+        <Text style={[s.value, done && s.done, stopped && s.stopped]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
           {value}
           {goal != null && !stopped ? <Text style={s.goal}> / {goal}</Text> : null}
           {done && !stopped ? ' ✓' : ''}

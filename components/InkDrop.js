@@ -8,7 +8,8 @@
 //     a star with a gem and a sparkle.
 
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './AppText';
 import Svg, { Defs, LinearGradient, Stop, ClipPath, G, Rect, Path, Circle, Polygon } from 'react-native-svg';
 import { INK, inkSize, wordBadge } from '../monthMedals';
 import { dk } from '../theme';

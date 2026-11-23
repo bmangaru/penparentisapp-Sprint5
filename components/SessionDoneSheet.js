@@ -4,7 +4,8 @@
 // go?" rating sheet and the separate "Saved" sheet.
 
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
+import { Text } from './AppText';
 import Sheet from './Sheet';
 import TourTarget from './TourTarget';
 import { tourEvent, useRun } from '../tourRun';

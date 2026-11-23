@@ -8,7 +8,8 @@
 //                                         + where you are + the milestone bar
 
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './AppText';
 import Medal from './Medal';
 import { TIER_BAR, TIER_LABEL } from '../medals';
 import { MONTH_TIERS, milestoneParts } from '../monthMedals';
@@ -53,7 +54,7 @@ export function MonthMedalCard({ progress: p, dark = false }) {
         <Medal medal={p} tier={p.tier} size={64} />
         <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
           <Text style={[s.when, dark && s.whenDark]}>{p.when}</Text>
-          <Text style={[s.name, dark && s.nameDark]} numberOfLines={1}>{p.name}</Text>
+          <Text style={[s.name, dark && s.nameDark]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{p.name}</Text>
           <Text style={[s.status, dark && s.statusDark]}>
             <Text style={{ fontWeight: '800' }}>{p.value.toLocaleString()}</Text> words · {status}
           </Text>

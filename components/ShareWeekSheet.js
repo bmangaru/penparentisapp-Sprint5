@@ -8,7 +8,8 @@
 //   <ShareWeekSheet visible onClose review={weekReview(…)} medals={weekMedals(…)} thisWeek />
 
 import React, { useRef, useState } from 'react';
-import { View, Text, Pressable, Image, Alert } from 'react-native';
+import { View, Pressable, Image, Alert } from 'react-native';
+import { Text } from './AppText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { captureRef } from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
@@ -99,7 +100,7 @@ export default function ShareWeekSheet({ visible, onClose, review: r, medals = [
               {medals.slice(0, 4).map((m, i) => (
                 <View key={`${m.id}${i}`} style={s.medal}>
                   <View style={[s.medalDot, { backgroundColor: TIER_DOT[m.tier] || '#E9B949' }]} />
-                  <Text style={s.medalT} numberOfLines={1}>{TIER_LABEL[m.tier]} {m.name}</Text>
+                  <Text style={s.medalT} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{TIER_LABEL[m.tier]} {m.name}</Text>
                 </View>
               ))}
             </View>
@@ -124,7 +125,7 @@ export default function ShareWeekSheet({ visible, onClose, review: r, medals = [
 function Stat({ n, label }) {
   return (
     <View style={s.stat}>
-      <Text style={s.statN} numberOfLines={1}>{n}</Text>
+      <Text style={s.statN} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{n}</Text>
       <Text style={s.statL}>{label}</Text>
     </View>
   );

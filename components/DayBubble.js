@@ -3,7 +3,8 @@
 // A past day with no writing renders as a faded dashed row instead.
 
 import React from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
+import { Text } from './AppText';
 import { colors, lift, radius, themed, dk } from '../theme';
 import Face from './Face';
 import { parseDayKey, timeText } from '../writingLogic';

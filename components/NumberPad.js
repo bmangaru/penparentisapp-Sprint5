@@ -16,7 +16,8 @@
 // Next › keeps it at least the min. ⌫ removes the last digit.
 
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Animated, AccessibilityInfo } from 'react-native';
+import { View, StyleSheet, Pressable, Animated, AccessibilityInfo } from 'react-native';
+import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, themed, dk } from '../theme';
 import { tourEvent } from '../tourRun';
@@ -88,7 +89,7 @@ export function NumberPad({ label, range, warn, last, onDigit, onBackspace, onNe
   return (
     <View style={s.pad}>
       <View style={s.head}>
-        <Text style={s.label} numberOfLines={1}>
+        <Text style={s.label} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
           {label}  ·  <Text style={warn ? s.warn : s.range}>{warn || range}</Text>
         </Text>
         <Pressable onPress={onDone} style={s.done} hitSlop={8} accessibilityRole="button">

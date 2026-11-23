@@ -10,7 +10,8 @@
 //     onConfirm onClose onSendFirst />
 
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
+import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import Sheet from './Sheet';
 import { colors, dk, themed } from '../theme';

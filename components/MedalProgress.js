@@ -10,7 +10,8 @@
 //     "Silver earned".
 
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
+import { Text } from './AppText';
 import Medal from './Medal';
 import { colors, themed } from '../theme';
 import { ADDED_BAR, TIER_LABEL, formatAmount, tierBarColor } from '../medals';
@@ -97,15 +98,15 @@ function SummaryRow({ row, pending, selected, onPress }) {
       <Medal medal={before} tier={unlocked ? after.tier : before.tier} size={34} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={s.top}>
-          <Text style={s.name} numberOfLines={1}>
+          <Text style={s.name} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
             {before.name}{before.monthly ? <Text style={s.monthPill}>  THIS MONTH</Text> : null}
           </Text>
-          <Text style={s.right} numberOfLines={1}>
+          <Text style={s.right} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
             {right}{added > 0 ? <Text style={s.plus}>  {plusText(before, added)}</Text> : null}
           </Text>
         </View>
         <MedalBar now={row.bar.now} add={row.bar.add} tier={before.tier} height={7} />
-        <Text style={s.sub} numberOfLines={1}>{sub}</Text>
+        <Text style={s.sub} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{sub}</Text>
         {unlocked ? (
           <Text style={s.unlock}>✦ {pending ? `Unlocks ${TIER_LABEL[after.tier]} ${before.name}` : `${TIER_LABEL[after.tier]} earned`}</Text>
         ) : null}

@@ -1,7 +1,8 @@
 // components/ui.js — the small set of pieces every screen is built from.
 
 import React, { useContext, useEffect, useMemo, useRef } from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet, Linking } from 'react-native';
+import { View, ScrollView, Pressable, StyleSheet, Linking } from 'react-native';
+import { Text } from './AppText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, gradients, lift, radius, space, themed } from '../theme';

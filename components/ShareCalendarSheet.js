@@ -9,7 +9,8 @@
 // Save Image…
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, Switch, Image, Alert, useWindowDimensions } from 'react-native';
+import { View, Pressable, Switch, Image, Alert, useWindowDimensions } from 'react-native';
+import { Text } from './AppText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { captureRef } from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
@@ -162,7 +163,7 @@ export default function ShareCalendarSheet({ visible, onClose, mode = 'rings', s
                   ) : (
                     <>
                       <Medal medal={p} tier={p.tier} size={Math.min(64, monthW - 30)} />
-                      <Text style={s.medSmall} numberOfLines={1}>{p.name}</Text>
+                      <Text style={s.medSmall} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{p.name}</Text>
                       <Text style={s.medTier}>{p.tier ? TIER_LABEL[p.tier] : 'No medal yet'}</Text>
                       <Text style={s.medTier}>{p.value.toLocaleString()} words</Text>
                     </>

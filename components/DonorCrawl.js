@@ -1,7 +1,8 @@
 // components/DonorCrawl.js — the scrolling donor banner.
 
 import React, { useRef, useEffect, useState } from 'react';
-import { View, Text, Animated, StyleSheet } from 'react-native';
+import { View, Animated, StyleSheet } from 'react-native';
+import { Text } from './AppText';
 import { colors, themed } from '../theme';
 import { DONORS } from '../donors';
 

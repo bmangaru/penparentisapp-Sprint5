@@ -6,7 +6,8 @@
 //   • DeniedNote: "Notifications are off for this app · Open Settings".
 
 import React from 'react';
-import { View, Text, StyleSheet, Pressable, Switch } from 'react-native';
+import { View, StyleSheet, Pressable, Switch } from 'react-native';
+import { Text } from './AppText';
 import { colors, lift, radius, themed, tone } from '../theme';
 import { openPhoneSettings } from '../eventActions';
 

@@ -12,7 +12,8 @@
 // themselves, so an offline log never moves them; tap one to see why.
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
+import { Text } from './AppText';
 import { PadValue, useNumberPad } from './NumberPad';
 import { Ionicons } from '@expo/vector-icons';
 import Sheet from './Sheet';

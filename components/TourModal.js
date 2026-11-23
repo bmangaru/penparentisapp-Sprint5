@@ -17,7 +17,8 @@
 // with openTour() in tour.js.
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Modal, View, Text, Pressable, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { Modal, View, Pressable, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { Text } from './AppText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -124,7 +125,7 @@ export default function TourModal({ navRef }) {
   const header = (left, title, right) => (
     <View style={[s.top, { paddingTop: insets.top + 10 }]}>
       <View style={s.topSide}>{left}</View>
-      <Text style={s.topTitle} numberOfLines={1}>{title}</Text>
+      <Text style={s.topTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{title}</Text>
       <View style={[s.topSide, { alignItems: 'flex-end' }]}>{right}</View>
     </View>
   );
@@ -164,7 +165,7 @@ export default function TourModal({ navRef }) {
                   {sectionsOf(i).map((x) => (
                     <Pressable key={x.num} onPress={() => begin(i, x.at)} style={({ pressed }) => [s.sec, pressed && { opacity: 0.7 }]} accessibilityRole="button" accessibilityLabel={`${x.num} ${x.title}`}>
                       <Text style={s.secNum}>{x.num}</Text>
-                      <Text style={s.secTitle} numberOfLines={1}>{x.title}</Text>
+                      <Text style={s.secTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{x.title}</Text>
                       <Text style={s.secGo}>›</Text>
                     </Pressable>
                   ))}
