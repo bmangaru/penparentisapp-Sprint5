@@ -12,8 +12,9 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  View, Text, StyleSheet, Pressable, ActivityIndicator, Animated, AppState, LayoutAnimation, Platform, UIManager,
+  View, StyleSheet, Pressable, ActivityIndicator, Animated, AppState, LayoutAnimation, Platform, UIManager,
 } from 'react-native';
+import { Text } from '../components/AppText';
 import { Ionicons, FontAwesome } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { Screen, Header, openLink } from '../components/ui';

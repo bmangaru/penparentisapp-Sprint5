@@ -4,7 +4,8 @@
 // Calendar. Last week's review and its Sunday notification were removed.)
 
 import React, { useCallback, useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
+import { Text } from '../components/AppText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -114,7 +115,7 @@ export default function WeekReviewScreen({ navigation, route }) {
 function Stat({ n, label, change }) {
   return (
     <View style={s.stat}>
-      <Text style={s.statN} numberOfLines={1}>{n}</Text>
+      <Text style={s.statN} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{n}</Text>
       <Text style={s.statL}>{label}</Text>
       {change ? <Text style={[s.change, change.startsWith('▼') && { color: '#FFC7C2' }]}>{change}</Text> : null}
     </View>

@@ -10,7 +10,8 @@
 //     the developers of the app, then the faculty (also shown at the end of the tour).
 
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ActivityIndicator, Platform } from 'react-native';
+import { View, StyleSheet, Pressable, ActivityIndicator, Platform } from 'react-native';
+import { Text } from '../components/AppText';
 import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Header, openLink } from '../components/ui';

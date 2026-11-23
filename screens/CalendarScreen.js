@@ -14,8 +14,9 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  View, Text, StyleSheet, Pressable, ScrollView,
+  View, StyleSheet, Pressable, ScrollView,
 } from 'react-native';
+import { Text } from '../components/AppText';
 import { Ionicons, FontAwesome } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { Screen, Header, openLink } from '../components/ui';
@@ -207,7 +208,7 @@ export default function CalendarScreen({ navigation, route }) {
         >
         <LinearGradient colors={gradients.header} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={s.dayCard}>
           <View style={s.dayHead}>
-            <Text style={s.dayTitle} numberOfLines={1}>
+            <Text style={s.dayTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
               {sel.isToday ? 'Today · ' : ''}
               {parseDayKey(selected).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
             </Text>
@@ -219,7 +220,7 @@ export default function CalendarScreen({ navigation, route }) {
             <Pressable key={e.id} onPress={() => showEvent(e.id)} style={s.dayEvent} accessibilityRole="button" accessibilityHint="Opens it on the Eventbrite tab">
               <Ionicons name="star" size={14} color={STAR} />
               <View style={{ flex: 1 }}>
-                <Text style={s.dayEventText} numberOfLines={1}>{e.name}</Text>
+                <Text style={s.dayEventText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{e.name}</Text>
                 <Text style={s.dayEventWhen}>{eventWhen(e)}</Text>
               </View>
               <Text style={s.dayLink}>Open ›</Text>
@@ -349,7 +350,7 @@ export default function CalendarScreen({ navigation, route }) {
               <Text style={s.pageText}>Earlier</Text>
             </Pressable>
             {page === 0 ? (
-              <Text style={s.pageLabel} numberOfLines={1}>{rangeLabel}</Text>
+              <Text style={s.pageLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{rangeLabel}</Text>
             ) : (
               <Pressable onPress={() => setPage(0)} hitSlop={6} style={({ pressed }) => [s.thisWeek, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityHint={`Showing ${rangeLabel}`}>
                 <Text style={s.thisWeekText}>Current week</Text>
@@ -393,7 +394,7 @@ function DayFaces({ feelings, wrote, animate }) {
     <View style={s.faceStack}>
       <View style={s.faceBack}><Face id={prev} size={22} /></View>
       <View style={s.faceFront}><Face id={last} size={28} animate={animate} /></View>
-      {more > 0 ? <View style={s.moreBadge}><Text style={s.moreText}>+{more}</Text></View> : null}
+      {more > 0 ? <View style={s.moreBadge}><Text style={s.moreText} maxFontSizeMultiplier={1}>+{more}</Text></View> : null}
     </View>
   );
 }

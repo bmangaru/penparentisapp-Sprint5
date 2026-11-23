@@ -7,7 +7,8 @@
 //   • All-time medals in a 3-across grid. Tap one for its tiers.
 
 import React, { useCallback, useState } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
+import { Text } from '../components/AppText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -81,7 +82,7 @@ export default function MedalsScreen({ navigation }) {
             <View key={y} style={[s.year, open && s.yearOpen]}>
               <Pressable onPress={() => setOpenYears((o) => ({ ...o, [y]: !open }))} style={s.yearHead} accessibilityRole="button" accessibilityState={{ expanded: open }}>
                 <Text style={s.yearNum}>{y}</Text>
-                <Text style={s.yearSum} numberOfLines={1}>
+                <Text style={s.yearSum} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
                   {sum.count ? `${sum.count} medal${sum.count === 1 ? '' : 's'} · best: ${TIER_LABEL[sum.best.tier]} (${sum.best.name})` : 'No medals yet'}
                 </Text>
                 <Text style={s.chev}>{open ? '⌃' : '⌄'}</Text>

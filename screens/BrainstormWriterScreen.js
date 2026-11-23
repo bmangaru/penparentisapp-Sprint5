@@ -24,8 +24,9 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
-  View, Text, TextInput, StyleSheet, Pressable, Keyboard, KeyboardAvoidingView, Platform, AppState, Animated, LayoutAnimation, Switch,
+  View, StyleSheet, Pressable, Keyboard, KeyboardAvoidingView, Platform, AppState, Animated, LayoutAnimation, Switch,
 } from 'react-native';
+import { Text, TextInput } from '../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SessionDoneSheet from '../components/SessionDoneSheet';
 import MedalPopup from '../components/MedalPopup';
