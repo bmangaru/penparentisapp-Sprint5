@@ -124,11 +124,30 @@ async function fromSite() {
   return fromRss(await r.text()).slice(0, COUNT);
 }
 
+// The posts fetched at launch (contentRefresh.js) are kept in memory for a
+// few minutes, so Home's blog cards show straight away instead of loading
+// them a second time.
+const MEMO_MS = 10 * 60 * 1000;
+let memo = null; // { posts, at }
+
+// The list saved on the phone last time ([] if none).
+export async function readSavedBlog() {
+  try {
+    const saved = JSON.parse((await AsyncStorage.getItem(CACHE_KEY)) || '[]');
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
 // { posts, fresh } — fresh=false when these are the saved ones.
-export async function loadBlog() {
+// force: always ask the site, even if it was asked a moment ago.
+export async function loadBlog({ force = false } = {}) {
+  if (!force && memo && Date.now() - memo.at < MEMO_MS) return { posts: memo.posts, fresh: true };
   try {
     const posts = await fromSite();
     if (posts.length) {
+      memo = { posts, at: Date.now() };
       AsyncStorage.setItem(CACHE_KEY, JSON.stringify(posts)).catch(() => {});
       return { posts, fresh: true };
     }

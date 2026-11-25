@@ -116,7 +116,8 @@ export function eventWhen(e) {
   return `${date} · ${time}`;
 }
 
-async function readCache() {
+// What's saved on the phone from last time: { savedAt, events, … } or null.
+export async function readCache() {
   try {
     const raw = await AsyncStorage.getItem(EVENTS_KEY);
     return raw ? JSON.parse(raw) : null;
