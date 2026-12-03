@@ -2,7 +2,7 @@
   "expo": {
     "name": "Pen Parentis",
     "slug": "penparentis",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -11,7 +11,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.brianmangaru.penparentis",
+      "bundleIdentifier": "org.penparentis.pocketpen",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
