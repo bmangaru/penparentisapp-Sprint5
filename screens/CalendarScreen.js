@@ -27,7 +27,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Cycler from '../components/Cycler';
 import TourTarget from '../components/TourTarget';
 import { TourInline } from '../components/TourLayer';
-import { isTourTarget, stepOf, tourEvent, tourRunning, useRun } from '../tourRun';
+import { stepOf, tourEvent, tourRunning, useRun } from '../tourRun';
 import ShareCalendarSheet from '../components/ShareCalendarSheet';
 import EventCountdown, { nextUpcoming } from '../components/EventCountdown';
 import { colors, dk, gradients, lift, radius, space, themed } from '../theme';
@@ -199,7 +199,7 @@ export default function CalendarScreen({ navigation, route }) {
         <TourTarget id="cal.top">
         <Cycler
           paused={selected !== today || !!tourRun || calBusy}
-          goTo={{ index: PAGE[view], key: `${selected}-${view}-${isTourTarget('cal.top', tourRun) ? 'tour' : ''}` }}
+          goTo={{ index: PAGE[view], key: `${selected}-${view}` }}
           arrows
           tourId="cal"
           onIndex={(k, how) => {

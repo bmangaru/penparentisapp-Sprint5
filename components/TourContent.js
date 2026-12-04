@@ -173,15 +173,17 @@ export const CHAPTERS = [
     id: 'calendar', tips: true, title: 'Calendar', short: 'Calendar', sub: 'Rings, feelings and monthly medals',
     steps: [
       tip({
-        go: { tab: 'Calendar' }, target: 'cal.top', inline: 'cal.top', tab: 'Calendar', marks: ['cal.prev', 'cal.next'], calView: 'rings', noScroll: true,
-        title: 'The top cards', text: 'Today’s rings, this month’s feelings, this month’s medal and the next salon take turns here. Swipe, or tap the arrows.',
+        // look: false = the cards really swipe during this tip; no calView,
+        // so the tips never flip the cards back to Today's rings.
+        go: { tab: 'Calendar' }, target: 'cal.top', inline: 'cal.top', tab: 'Calendar', marks: ['cal.prev', 'cal.next'], noScroll: true, look: false,
+        title: 'The top cards', text: 'Today’s rings, this month’s feelings, this month’s medal and the next salon take turns here. Swipe or tap the arrows to try it, or just tap Next.',
       }),
       tip({
-        target: 'cal.grid', inline: 'cal.grid', tab: 'Calendar', calView: 'rings', offNote: offInTour('The days', true),
+        target: 'cal.grid', inline: 'cal.grid', tab: 'Calendar', offNote: offInTour('The days', true),
         title: 'Every day you wrote', text: 'Each day shows its rings. Switch to Feelings for how writing felt, or Medals for this month’s medal. A gold date with a ★ is a salon. Tap a past day to read what you wrote.',
       }),
       tip({
-        target: 'cal.grid', inline: 'cal.grid', tab: 'Calendar', marks: ['cal.share'], calView: 'rings', offNote: offInTour('Share'),
+        target: 'cal.grid', inline: 'cal.grid', tab: 'Calendar', marks: ['cal.share'], offNote: offInTour('Share'),
         title: 'Share', text: 'Shares the view you’re on as a picture of 1, 3 or 6 months. Your writing is never included.',
       }),
     ],
