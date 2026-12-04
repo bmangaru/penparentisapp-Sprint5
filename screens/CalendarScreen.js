@@ -324,6 +324,9 @@ export default function CalendarScreen({ navigation, route }) {
               <Text style={s.legendText}>Drops and greens are compared with your typical day over the last 7 days: more words is always a bigger drop and a darker green, and a big day for you gets a “!”. Every word counts toward the month’s medal; a medal marks the day you reached it, and a gold date with a <Text style={s.goldStar}>★</Text> is an event.</Text>
             </View>
           )}
+          {/* cal.days: just the days, so a tip can keep them off while the
+              Rings / Feelings / Medals switch above still works. */}
+          <TourTarget id="cal.days">
           <View style={s.weekHead}>
             {WEEKDAYS.map((d, i) => <Text key={i} style={s.weekHeadText}>{d}</Text>)}
           </View>
@@ -345,6 +348,7 @@ export default function CalendarScreen({ navigation, route }) {
               </View>
             ))}
           </View>
+          </TourTarget>
           <View style={s.pager}>
             <Pressable onPress={() => setPage((p) => p - 1)} disabled={!canEarlier} hitSlop={6} style={({ pressed }) => [s.pageBtn, !canEarlier && s.pageOff, pressed && { opacity: 0.7 }]} accessibilityRole="button" accessibilityLabel="Earlier weeks" accessibilityState={{ disabled: !canEarlier }}>
               <Ionicons name="chevron-back" size={15} color={colors.royal} />

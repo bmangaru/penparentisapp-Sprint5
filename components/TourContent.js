@@ -179,8 +179,9 @@ export const CHAPTERS = [
         title: 'The top cards', text: 'Today’s rings, this month’s feelings, this month’s medal and the next salon take turns here. Swipe or tap the arrows to try it, or just tap Next.',
       }),
       tip({
-        target: 'cal.grid', inline: 'cal.grid', tab: 'Calendar', offNote: offInTour('The days', true),
-        title: 'Every day you wrote', text: 'Each day shows its rings. Switch to Feelings for how writing felt, or Medals for this month’s medal. A gold date with a ★ is a salon. Tap a past day to read what you wrote.',
+        // box: only the days are off; Rings / Feelings / Medals really switch.
+        target: 'cal.grid', inline: 'cal.grid', tab: 'Calendar', box: 'cal.days', marks: ['cal.view.rings', 'cal.view.feelings', 'cal.view.medals'], markRound: 999, offNote: offInTour('The days', true),
+        title: 'Every day you wrote', text: 'Each day shows its rings. Tap Feelings for how writing felt, or Medals for this month’s medal, to try them. A gold date with a ★ is a salon. Tap a past day to read what you wrote.',
       }),
       tip({
         target: 'cal.grid', inline: 'cal.grid', tab: 'Calendar', marks: ['cal.share'], offNote: offInTour('Share'),
