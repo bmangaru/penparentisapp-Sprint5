@@ -7,8 +7,8 @@
 //     and moves on to the next one.
 //   • Each card's task sits in a dark bar ("Your turn: …", with progress);
 //     it turns green ✓ when done and Next unlocks (or Skip ›).
-//   • Finished chapters earn the Tour Guide medal: Bronze 3 · Silver 6 ·
-//     Gold 9 · Diamond 10 (pops up over the tour).
+//   • Finished sets of tips earn the Tour Guide medal: Bronze 1 · Silver 3 ·
+//     Gold 5 · Diamond 7 (pops up over the tour).
 //   • The end (after the last chapter, or once every chapter is ticked): then a thank-you with Get Karma,
 //     the credits, and "Start writing".
 // "Try it" closes the tour and opens the real thing; Home's card (or
@@ -90,8 +90,8 @@ export default function TourModal({ navRef }) {
   async function finishChapter() {
     const first = await markChapter(chapter.id, CHAPTER_IDS);
     const nowDone = { ...done, [chapter.id]: true };
-    // Chapters count toward the Tour Guide medal: Bronze 3 · Silver 6 · Gold 9 ·
-    // Diamond 10. A new tier celebrates over the tour, and so does any other
+    // Sets of tips count toward the Tour Guide medal: Bronze 1 · Silver 3 · Gold 5 ·
+    // Diamond 7. A new tier celebrates over the tour, and so does any other
     // medal this check finds (once recorded, it would never show otherwise).
     const { newlyEarned } = await syncMedals();
     if (newlyEarned.length) setMedals(newlyEarned);
@@ -139,14 +139,13 @@ export default function TourModal({ navRef }) {
   if (view === 'list') {
     body = (
       <>
-        {header(null, `The tour · ${doneCount} of ${CHAPTERS.length}`, close)}
+        {header(null, `Tips · ${doneCount} of ${CHAPTERS.length}`, close)}
         <ScrollView ref={scroll} contentContainerStyle={[s.pad, { paddingBottom: insets.bottom + 30 }]}>
-          <Text style={s.lead}>Chapters open in order. Go over any chapter you've finished, or jump to one of its sections; the next one is ready when you are.</Text>
+          <Text style={s.lead}>The quick start, and a few tips for each page. Open any of them, in any order.</Text>
           {CHAPTERS.map((c, i) => {
             const isDone = !!done[c.id];
-            // Open: finished chapters, and the next one to do. Later ones are locked.
-            const nextIdx = CHAPTER_IDS.findIndex((id) => !done[id]);
-            const locked = !isDone && i !== nextIdx;
+            // Any set of tips can be opened, in any order.
+            const locked = false;
             return (
               <View key={c.id}>
               <Pressable onPress={() => { if (!locked) begin(i); }} disabled={locked} style={({ pressed }) => [s.ch, locked && { opacity: 0.45 }, pressed && { opacity: 0.8 }]} accessibilityRole="button" accessibilityState={{ disabled: locked }} accessibilityLabel={`${c.title}${isDone ? ', done' : locked ? ', locked' : ''}`}>
@@ -157,7 +156,7 @@ export default function TourModal({ navRef }) {
                   <Text style={s.chTitle}>{c.title}</Text>
                   <Text style={s.chSub}>{c.sub}</Text>
                 </View>
-                <Text style={[s.chGo, locked && { color: colors.muted }]}>{isDone ? 'Redo' : locked ? 'Locked' : 'Start ›'}</Text>
+                <Text style={[s.chGo, locked && { color: colors.muted }]}>{isDone ? 'Again' : locked ? 'Locked' : 'Open ›'}</Text>
               </Pressable>
               {/* Its sections (7.1, 7.2…), once the chapter is finished. */}
               {isDone && sectionsOf(i).length > 1 ? (
@@ -265,11 +264,11 @@ export default function TourModal({ navRef }) {
             <Medal medal={TOUR_MEDAL} tier="diamond" size={76} />
             <View style={{ flex: 1 }}>
               <Text style={s.kick}>💎 DIAMOND TOUR GUIDE</Text>
-              <Text style={s.small}>Every chapter done. You've seen everything the Pen Parentis app can do. Welcome in!</Text>
+              <Text style={s.small}>Every page’s tips seen. You’ve seen everything the Pen Parentis app can do. Welcome in!</Text>
             </View>
           </View>
 
-          <Text style={[s.kick, { textAlign: 'center', marginTop: space.lg }]}>THANK YOU FOR TAKING THE TOUR</Text>
+          <Text style={[s.kick, { textAlign: 'center', marginTop: space.lg }]}>THANK YOU FOR EXPLORING</Text>
           <Text style={[s.title, { textAlign: 'center' }]}>Keep the salons free</Text>
           <Text style={[s.body, { textAlign: 'center' }]}>Pen Parentis is a nonprofit. If the app helps you write, consider a donation through Get Karma.</Text>
           <Pressable onPress={() => openLink(LINKS.donate)}>

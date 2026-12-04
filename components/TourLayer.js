@@ -25,7 +25,7 @@ import Medal from './Medal';
 import TourTarget from './TourTarget';
 import { MEDALS } from '../medals';
 import {
-  getRun, getTarget, setPulseBox, targetOnScreen, tourEvent, getTourChapters, minimizeTour, nextStep, revealTarget, scrollForStep, sectionOf, startChapter, stepOf, stopTour, swipeTab, topHost, useRun,
+  backIndex, getRun, getTarget, prevStep, setPulseBox, tourGo, targetOnScreen, tourEvent, getTourChapters, minimizeTour, nextStep, revealTarget, scrollForStep, sectionOf, startChapter, stepOf, stopTour, swipeTab, topHost, useRun,
 } from '../tourRun';
 
 const safeCall = (fn) => { try { return !!fn(); } catch { return true; } };
@@ -359,6 +359,9 @@ export default function TourLayer({ host = 'root' }) {
 
   // Centred cards: drawn in the newest open sheet (or over the app).
   const centred = run.phase === 'done' || (step && !step.target);
+  // A page's tips just ended with no new medal: TourOverlay closes them; draw nothing meanwhile.
+  const quietEnd = run.phase === 'done' && !run.earned && getTourChapters()[run.ch]?.tips && !getTourChapters()[run.ch]?.alwaysDone;
+  if (quietEnd) return null;
   if (centred) {
     if (topHost() !== host) return null;
     return (
@@ -554,7 +557,8 @@ export default function TourLayer({ host = 'root' }) {
 export function Bubble({ run, step, lost, inline, off, onFind }) {
   const chapters = getTourChapters();
   const chapter = chapters[run.ch];
-  const steps = chapter.steps.filter((x) => x.kind !== 'welcome');
+  // (Steps that don't apply right now, e.g. "open the writing page" when it's open, aren't counted.)
+  const steps = chapter.steps.filter((x) => x.kind !== 'welcome' && (x === step || !(x.skipIf && safeCall(x.skipIf))));
   const at = steps.indexOf(step);
   const text = typeof step.text === 'function' ? step.text(run.data || {}) : step.text;
   const title = typeof step.title === 'function' ? step.title(run.data || {}) : step.title;
@@ -579,14 +583,19 @@ export function Bubble({ run, step, lost, inline, off, onFind }) {
   return (
     <View style={[c.bubble, d && c.bubbleDark, inline && c.bubbleInline]} accessibilityLiveRegion="polite">
       <View style={c.head}>
-        <Text style={[c.kick, d && { color: '#E7B85A' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{sec ? `${sec.num} · ${sec.title.toUpperCase()}` : `CHAPTER ${run.ch + 1} · ${chapter.title.toUpperCase()}`}</Text>
+        <Text style={[c.kick, d && { color: '#E7B85A' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{chapter.tips ? `${chapter.id === 'quick' ? 'QUICK START' : `${chapter.title.toUpperCase()} TIPS`} · ${at + 1} OF ${steps.length}` : sec ? `${sec.num} · ${sec.title.toUpperCase()}` : `CHAPTER ${run.ch + 1} · ${chapter.title.toUpperCase()}`}</Text>
         <View style={c.dots}>
           {steps.map((_, i) => <View key={i} style={[c.dot, d && { backgroundColor: 'rgba(255,255,255,0.22)' }, i < at && c.dotDone, i === at && c.dotOn, i === at && d && { backgroundColor: '#9DB4FF' }]} />)}
         </View>
         {/* Exit: red and labelled, so it can't be mistaken for a sheet's ×.
             On the writing page (inline tips) it's Hide instead: tuck the tour
             away for more room to write (the "Tour paused" card can end it). */}
-        {inline ? (
+        {chapter.tips ? (
+          <Pressable onPress={stopTour} hitSlop={8} style={({ pressed }) => [c.hide, d && c.hideDark, pressed && { opacity: 0.8 }]} accessibilityRole="button" accessibilityLabel="Close the tips">
+            <Ionicons name="close" size={13} color={d ? '#C9D1E6' : '#1B3FA0'} />
+            <Text style={[c.hideText, d && { color: '#C9D1E6' }]}>Close</Text>
+          </Pressable>
+        ) : inline ? (
           <Pressable onPress={() => minimizeTour(true)} hitSlop={8} style={({ pressed }) => [c.hide, d && c.hideDark, pressed && { opacity: 0.8 }]} accessibilityRole="button" accessibilityLabel="Hide the tour for now" accessibilityHint="Gives you more room to write; the tour keeps your place">
             <Ionicons name="chevron-up" size={13} color={d ? '#C9D1E6' : '#1B3FA0'} />
             <Text style={[c.hideText, d && { color: '#C9D1E6' }]}>Hide</Text>
@@ -639,9 +648,16 @@ export function Bubble({ run, step, lost, inline, off, onFind }) {
             <Text style={c.gotText}>{step.nextLabel || 'Next ›'}</Text>
           </Pressable>
         ) : step.info && !lost ? (
-          <Pressable onPress={nextStep} style={({ pressed }) => [c.got, pressed && { opacity: 0.85 }]} accessibilityRole="button">
-            <Text style={c.gotText}>Got it ›</Text>
-          </Pressable>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginLeft: 'auto' }}>
+            {chapter.tips && at > 0 && backIndex(run) >= 0 ? (
+              <Pressable onPress={prevStep} hitSlop={10} accessibilityRole="button" accessibilityLabel="Back to the tip before">
+                <Text style={[c.skip, { marginTop: 0 }, d && { color: '#A7B2CF' }]}>‹ Back</Text>
+              </Pressable>
+            ) : null}
+            <Pressable onPress={nextStep} style={({ pressed }) => [c.got, pressed && { opacity: 0.85 }]} accessibilityRole="button">
+              <Text style={c.gotText}>{chapter.tips ? (at === steps.length - 1 ? (chapter.id === 'quick' ? 'Finish ›' : 'Done ✓') : 'Next ›') : 'Got it ›'}</Text>
+            </Pressable>
+          </View>
         ) : !done && lost ? (
           <Pressable onPress={nextStep} hitSlop={10} accessibilityRole="button" accessibilityHint="Skips this step">
             <Text style={[c.skip, d && { color: '#A7B2CF' }]}>{lost ? 'Skip this step ›' : 'Skip ›'}</Text>
@@ -911,31 +927,23 @@ function WelcomeCard() {
       <WrittenTagline play={play} />
       <Text style={[c.cardTitle, { color: colors.ink }]}>Welcome to Pen Parentis</Text>
       <Text style={[c.cardText, { color: colors.body }]}>
-        Thank you for downloading our app! This is an interactive tutorial: you tap the real buttons as you go. Upon completion, you’ll have earned the following medals:
+        Thank you for downloading our app! Here’s a one-minute quick start: three tips, then you’re writing.
       </Text>
       <View style={[c.medalList, { borderColor: colors.line }]}>
-        <Text style={[c.medalHead, { color: colors.muted }]}>THE TOUR GUIDE MEDAL</Text>
-        {[
-          ['bronze', 'Bronze', 'when you set today’s goal'],
-          ['silver', 'Silver', 'when you save your first entry'],
-          ['gold', 'Gold', 'when you’ve explored the Calendar'],
-          ['diamond', 'Diamond', 'upon completion of this tour'],
-        ].map(([tier, name, when]) => (
-          <View key={tier} style={c.medalRow}>
-            <Medal medal={TOUR_MEDAL} tier={tier} size={26} />
-            <Text style={[c.medalText, { color: colors.body }]}><Text style={{ fontWeight: '800', color: colors.ink }}>{name}</Text> {when}</Text>
-          </View>
-        ))}
+        <View style={c.medalRow}>
+          <Medal medal={TOUR_MEDAL} tier="bronze" size={26} />
+          <Text style={[c.medalText, { color: colors.body }]}>Earn the <Text style={{ fontWeight: '800', color: colors.ink }}>Tour Guide</Text> medal: Bronze for this quick start, up to Diamond for every page’s tips.</Text>
+        </View>
       </View>
       <View style={c.cardRow}>
         <Pressable onPress={stopTour} style={[c.cardBtn, { borderColor: colors.royal, borderWidth: 1.5 }]} accessibilityRole="button">
           <Text style={[c.cardBtnText, { color: colors.royal }]}>Not now</Text>
         </Pressable>
         <Pressable onPress={nextStep} style={[c.cardBtn, c.cardBtnFill]} accessibilityRole="button">
-          <Text style={[c.cardBtnText, { color: '#FFFFFF' }]}>Start the tour ›</Text>
+          <Text style={[c.cardBtnText, { color: '#FFFFFF' }]}>Start ›</Text>
         </Pressable>
       </View>
-      <Text style={[c.cardNote, { color: colors.muted }]}>{getTourChapters().length} short chapters · ✕ tucks the tour away any time</Text>
+      <Text style={[c.cardNote, { color: colors.muted }]}>Every page has a ? Tips button at the top, for later</Text>
     </View>
   );
 }
@@ -943,22 +951,22 @@ function WelcomeCard() {
 // ---------------------------------------------------------------------------
 // Chapter done.
 // ---------------------------------------------------------------------------
-const TIERS = [[3, 'Bronze'], [6, 'Silver'], [9, 'Gold'], [10, 'Diamond']];
+const TIERS = [[1, 'Bronze'], [3, 'Silver'], [5, 'Gold'], [7, 'Diamond']];
 // Each medal's name in its own colour.
 const TIER_TINT = { Bronze: '#C98A52', Silver: '#AEB6C7', Gold: '#E0AE45', Diamond: '#9D8CFF' };
 
 const TIER_NAME = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold', diamond: 'Diamond' };
-// What each Tour Guide tier celebrates (Bronze 3 · Silver 6 · Gold 9 · Diamond 10 chapters).
+// What each Tour Guide tier celebrates (Bronze 1 · Silver 3 · Gold 5 · Diamond 7 sets of tips).
 const TIER_CHEER = {
-  bronze: 'Congratulations, you set your first goals! Cheers to many more to come.',
-  silver: 'Congrats on your first Brainstorm entry! Many more on the way.',
-  gold: 'You’ve seen your calendar and everything you’ve built. Nearly there!',
-  diamond: 'You finished the whole tour. Welcome to Pen Parentis!',
+  bronze: 'Your first tips are done. Welcome to Pen Parentis!',
+  silver: 'Three sets of tips. You know your way around.',
+  gold: 'Five sets of tips. Nearly every page explored!',
+  diamond: 'You’ve seen every page’s tips. Thank you for exploring Pen Parentis!',
 };
 
+// After the quick start (always), or a page's tips that earned a Tour Guide tier.
 function DoneCard({ ch, earned }) {
   const tour = useTour();
-  // A new Tour Guide tier from this chapter: the medal takes the stage.
   const won = earned && earned.length ? earned[earned.length - 1] : null;
   const pop = useRef(new Animated.Value(won ? 0.4 : 1)).current;
   useEffect(() => {
@@ -968,18 +976,17 @@ function DoneCard({ ch, earned }) {
   }, [won?.earnedTier]);
   const chapters = getTourChapters();
   const ids = chapters.map((x) => x.id);
-  const done = { ...(tour?.done || {}), [chapters[ch].id]: true };
+  const chapter = chapters[ch];
+  const done = { ...(tour?.done || {}), [chapter.id]: true };
   const n = ids.filter((id) => done[id]).length;
   const nextTier = TIERS.find(([k]) => n < k);
-  const next = chapters[ch + 1];
-  // The last chapter, with every chapter done: on to the thank-you and the
-  // credits (every time, not only the first time you finish).
-  const theEnd = !next && n >= ids.length;
-  function goNext() {
+  // Every set of tips done: on to the thank-you and the credits.
+  const theEnd = n >= ids.length;
+  const quick = chapter.id === 'quick';
+  function finish() {
     if (theEnd) { stopTour(); setTimeout(() => openTour('__end'), 250); return; }
-    if (!next) { stopTour(); openTour('__list'); return; }
-    if (next.steps) startChapter(ch + 1);
-    else { stopTour(); openTour(next.id); }
+    stopTour();
+    if (quick) tourGo({ tab: 'Brainstorm', screen: 'BrainstormWriter' });
   }
   return (
     <View style={[c.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
@@ -990,34 +997,29 @@ function DoneCard({ ch, earned }) {
             <Medal medal={TOUR_MEDAL} tier={won.earnedTier} size={104} />
           </Animated.View>
           <Text style={[c.cardTitle, { color: colors.ink }]}>{TIER_NAME[won.earnedTier] || ''} Tour Guide</Text>
-          <Text style={[c.cardText, { color: colors.body, marginTop: 2 }]}>{TIER_CHEER[won.earnedTier] || `Chapter ${ch + 1} done.`}</Text>
+          <Text style={[c.cardText, { color: colors.body, marginTop: 2 }]}>{TIER_CHEER[won.earnedTier] || ''}</Text>
         </>
       ) : (
         <>
           <View style={c.bigCheck}><Ionicons name="checkmark" size={32} color="#FFFFFF" /></View>
-          <Text style={[c.cardTitle, { color: colors.ink }]}>Chapter {ch + 1} done</Text>
+          <Text style={[c.cardTitle, { color: colors.ink }]}>{quick ? 'You’re all set' : `${chapter.title} tips done`}</Text>
         </>
       )}
+      {quick ? (
+        <Text style={[c.cardText, { color: colors.body }]}>Tap <Text style={{ fontWeight: '800', color: colors.ink }}>? Tips</Text> at the top of any page for a quick look at just that page.</Text>
+      ) : null}
       <Text style={[c.cardText, { color: colors.body }]}>
-        {n} of {ids.length} chapters
+        {n} of {ids.length} sets of tips
         {nextTier ? <Text> · {nextTier[0] - n} more for the <Text style={{ fontWeight: '800', color: TIER_TINT[nextTier[1]] }}>{nextTier[1]} Tour Guide</Text> medal</Text> : null}
       </Text>
       <View style={[c.track, { backgroundColor: colors.line }]}><View style={[c.fill, { width: `${Math.max(4, (n / ids.length) * 100)}%`, backgroundColor: colors.royal }]} /></View>
       <View style={c.cardRow}>
-        <Pressable onPress={() => startChapter(ch)} style={[c.cardBtn, { borderColor: colors.royal, borderWidth: 1.5 }]} accessibilityRole="button" accessibilityLabel={`Redo chapter ${ch + 1}`}>
-          <Text style={[c.cardBtnText, { color: colors.royal }]}>↺ Redo chapter</Text>
+        <Pressable onPress={() => startChapter(ch, quick ? 1 : 0)} style={[c.cardBtn, { borderColor: colors.royal, borderWidth: 1.5 }]} accessibilityRole="button" accessibilityLabel="See these tips again">
+          <Text style={[c.cardBtnText, { color: colors.royal }]}>↺ See again</Text>
         </Pressable>
-        <Pressable onPress={goNext} style={[c.cardBtn, c.cardBtnFill]} accessibilityRole="button">
-          {next ? <Text style={c.nextKick}>NEXT</Text> : theEnd ? <Text style={c.nextKick}>THE END</Text> : null}
-          <Text style={[c.cardBtnText, { color: '#FFFFFF' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{next ? `${next.short || next.title} ›` : theEnd ? 'Thank you & credits ›' : 'All chapters ›'}</Text>
-        </Pressable>
-      </View>
-      <View style={c.cardLinks}>
-        <Pressable onPress={stopTour} hitSlop={8} accessibilityRole="button">
-          <Text style={[c.cardNote, { color: colors.royal, fontWeight: '800', marginTop: 0 }]}>Take a break</Text>
-        </Pressable>
-        <Pressable onPress={() => openTour('__list')} hitSlop={8} accessibilityRole="button">
-          <Text style={[c.cardNote, { color: colors.royal, fontWeight: '800', marginTop: 0 }]}>See all chapters</Text>
+        <Pressable onPress={finish} style={[c.cardBtn, c.cardBtnFill]} accessibilityRole="button">
+          {theEnd ? <Text style={c.nextKick}>THE END</Text> : null}
+          <Text style={[c.cardBtnText, { color: '#FFFFFF' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{theEnd ? 'Thank you & credits ›' : quick ? 'Start writing ›' : 'Done'}</Text>
         </Pressable>
       </View>
     </View>

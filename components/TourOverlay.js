@@ -2,8 +2,8 @@
 // puts it above the navigation, outside the part an Appearance switch
 // redraws, so a switch doesn't stop the tour).
 //   • Moves the app for a step (e.g. to the Home tab first).
-//   • When a chapter finishes: ticks it; a new Tour Guide tier shows on the
-//     chapter's card.
+//   • When a set of tips finishes: ticks it; a new Tour Guide tier shows on
+//     its card. A page's tips with no new medal just close.
 //     The first time every chapter is done, the thank-you & credits follow.
 
 import React, { useEffect } from 'react';
@@ -48,6 +48,8 @@ export default function TourOverlay({ navRef }) {
     setTourNavigator((go) => {
       const nav = navRef?.current;
       if (!nav || !nav.isReady?.() || !go.tab) return;
+      // A page inside the tab (the writing page after the quick start).
+      if (go.screen) { nav.navigate(go.tab, { screen: go.screen, initial: false }); return; }
       nav.navigate(go.tab);
       const tab = findRoute(nav.getRootState(), (r) => r.name === go.tab);
       const inner = tab?.route.state;
@@ -88,8 +90,12 @@ export default function TourOverlay({ navRef }) {
       // A new Tour Guide tier shows on the chapter's card (not a pop-up,
       // which iOS can't show while a sheet is closing).
       const tiers = newlyEarned.filter((m) => m.id === 'tour');
-      if (tiers.length) setTourEarned(tiers);
-      if (first) { stopTour(); setTimeout(() => openTour('__end'), 300); }
+      if (first) { stopTour(); setTimeout(() => openTour('__end'), 300); return; }
+      if (tiers.length) { setTourEarned(tiers); return; }
+      // A page's tips with no new medal just close (the quick start always
+      // ends on its "You're all set" card).
+      const chapter = CHAPTERS[idx];
+      if (chapter?.tips && !chapter.alwaysDone) stopTour();
     });
     return () => { setTourNavigator(null); setTourReveal(null); setTourSwipe(null); setTourChapterDone(null); };
   }, [navRef]);

@@ -5,7 +5,7 @@
 //             ├─ Notifications   writing reminders (add, rename, remove), Streak
 //             │                  saver, medals, month's medal,
 //             │                  salons, quiet hours; each with an example
-//             ├─ App tour        every chapter (tap one to go over it), start over
+//             ├─ Tips & quick start   each page's tips, replay the quick start
 //             └─ Contact Pen Parentis
 //
 // It's one sheet with pages inside (‹ back), so the app tour can point at
@@ -40,7 +40,7 @@ const OPTIONS = [
   { id: 'dark', label: 'Dark' },
 ];
 const APPEARANCE_LABEL = { system: 'System', light: 'Light', dark: 'Dark' };
-const TITLES = { root: 'Settings', appearance: 'Appearance', notifications: 'Notifications', reminder: 'Reminder', quiet: 'Quiet hours', tour: 'App tour', prompts: 'Writing prompts' };
+const TITLES = { root: 'Settings', appearance: 'Appearance', notifications: 'Notifications', reminder: 'Reminder', quiet: 'Quiet hours', tour: 'Tips & quick start', prompts: 'Writing prompts' };
 const PARENT = { appearance: 'root', notifications: 'root', tour: 'root', prompts: 'root', reminder: 'notifications', quiet: 'notifications' };
 const BLUE = '#3352C4';
 
@@ -171,7 +171,7 @@ function RootPage({ go, data, perm, onClose }) {
       <TourTarget id="settings.tour">
         <Group>
           <TourTarget id="settings.rowTour">
-            <Row icon="compass" iconBg={BLUE} title="App tour" value={`${doneN} of ${TOUR_CHAPTER_IDS.length}`} onPress={() => go('tour')} disabled={!!run} />
+            <Row icon="compass" iconBg={BLUE} title="Tips & quick start" value={`${doneN} of ${TOUR_CHAPTER_IDS.length}`} onPress={() => go('tour')} disabled={!!run} />
           </TourTarget>
           <Row
             icon="mail" iconBg="#7C8DB0" title="Contact Pen Parentis" sub={PEN_PARENTIS_EMAIL}
@@ -506,7 +506,7 @@ function QuietPage() {
 }
 
 // ---------------------------------------------------------------------------
-// App tour: every chapter (tap one to go over it), then Start over.
+// Tips & quick start: each page's tips (tap to see them), replay the quick start.
 // ---------------------------------------------------------------------------
 function TourPage({ onClose }) {
   const run = useRun();
@@ -517,23 +517,27 @@ function TourPage({ onClose }) {
   const go = (id, restart = false) => {
     if (touring) return;
     onClose();
-    setTimeout(async () => { if (restart) { await restartTour(); openTour(); } else openTour(id); }, 350);
+    setTimeout(async () => { if (restart) await restartTour(); openTour(id); }, 350);
   };
+  const pages = CHAPTERS.filter((c) => c.id !== 'quick');
   return (
     <View>
-      <Foot>A hands-on guide to everything in the app. Tap a chapter to go over it. {doneN} of {TOUR_CHAPTER_IDS.length} done.</Foot>
-      {touring ? <Foot>You’re in the tour now, so these are off until it’s done.</Foot> : null}
+      <Foot>Every page has a gold ? Tips button at the top with a few quick tips about just that page. They’re all here too. {doneN} of {TOUR_CHAPTER_IDS.length} seen.</Foot>
+      {touring ? <Foot>Tips are showing right now, so these are off until you close them.</Foot> : null}
       <Group style={{ marginTop: 10 }}>
-        {CHAPTERS.map((c, i) => (
+        {pages.map((c) => (
           <Row
-            key={c.id} title={`${i + 1}. ${c.title}`} sub={c.sub} onPress={() => go(c.id)} disabled={touring}
-            right={done[c.id] ? <Ionicons name="checkmark-circle" size={20} color="#2E9E62" accessibilityLabel="done" /> : null}
+            key={c.id} title={c.title} sub={`${c.steps.filter((x) => x.info).length} tips · ${c.sub}`} onPress={() => go(c.id)} disabled={touring}
+            right={done[c.id] ? <Ionicons name="checkmark-circle" size={20} color="#2E9E62" accessibilityLabel="seen" /> : null}
           />
         ))}
       </Group>
-      <Pressable onPress={() => go(null, true)} disabled={touring} style={[s.tourBtn, { marginTop: 16 }, touring && { opacity: 0.4 }]} accessibilityRole="button" accessibilityState={{ disabled: touring }}>
-        <Ionicons name="refresh" size={16} color={colors.royal} />
-        <Text style={s.tourText}>Start the tour over</Text>
+      <Pressable onPress={() => go('quick')} disabled={touring} style={[s.tourBtn, { marginTop: 16 }, touring && { opacity: 0.4 }]} accessibilityRole="button" accessibilityState={{ disabled: touring }}>
+        <Ionicons name="play" size={15} color={colors.royal} />
+        <Text style={s.tourText}>Replay the quick start</Text>
+      </Pressable>
+      <Pressable onPress={() => go('quick', true)} disabled={touring} hitSlop={8} style={{ alignSelf: 'center', marginTop: 12 }} accessibilityRole="button">
+        <Text style={[s.foot, { color: colors.royal, fontWeight: '700', marginTop: 0 }]}>Start over from scratch</Text>
       </Pressable>
       <Foot>Starting over clears every ✓ (and the Tour Guide medal, so you can earn it again).</Foot>
     </View>

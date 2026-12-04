@@ -1,13 +1,11 @@
-// components/TourCard.js — Home's welcome card for the app tour, above
-// "From the blog". Shows how far you are and continues where you left off.
-// "Hide the tour" tucks it away (Settings brings it back); it's gone for good once every chapter is
-// done. ⚙ Settings → The app tour brings the tour back any time.
+// components/TourCard.js — Home's welcome card: the one-minute quick start,
+// above "From the blog". Gone once the quick start is done (or after Hide;
+// ⚙ Settings → Tips & quick start brings it back any time).
 
 import React from 'react';
 import { View, Pressable } from 'react-native';
 import { Text } from './AppText';
 import Medal from './Medal';
-import { CHAPTER_IDS } from './TourContent';
 import { colors, radius, themed } from '../theme';
 import { MEDALS } from '../medals';
 import { openTour, setTourHidden, useTour } from '../tour';
@@ -18,28 +16,24 @@ const TOUR_MEDAL = MEDALS.find((m) => m.id === 'tour');
 export default function TourCard() {
   const tour = useTour();
   const run = useRun();
-  // Not while a chapter is running (or paused): you're already in the tour.
+  // Not while tips are showing: you're already in them.
   if (run) return null;
-  if (!tour || tour.finished || tour.hidden) return null;
-  const n = CHAPTER_IDS.filter((id) => tour.done[id]).length;
-  const started = n > 0;
+  if (!tour || tour.hidden || tour.ever?.quick || tour.done?.quick) return null;
   return (
     <View style={s.card}>
       <View style={s.row}>
-        <Medal medal={TOUR_MEDAL} tier={n >= 9 ? 'gold' : n >= 6 ? 'silver' : n >= 3 ? 'bronze' : null} size={46} />
+        <Medal medal={TOUR_MEDAL} tier={null} size={46} />
         <View style={{ flex: 1 }}>
-          <Text style={s.kick}>{started ? 'YOUR TOUR' : 'NEW HERE? START WITH THE TOUR'}</Text>
+          <Text style={s.kick}>NEW HERE? ONE MINUTE</Text>
           <Text style={s.title}>Welcome to Pen Parentis</Text>
         </View>
       </View>
-      <Text style={s.body}>A short walk through everything: settings, your goals and rings, writing, medals, the calendar, salons and community.</Text>
-      <View style={s.track}><View style={[s.fill, { width: `${Math.max(3, (n / CHAPTER_IDS.length) * 100)}%` }]} /></View>
-      <Text style={s.count}>{n} of {CHAPTER_IDS.length} chapters · ✦ earn the Tour Guide medal as you go</Text>
-      <Pressable onPress={() => openTour()} style={({ pressed }) => [s.btn, pressed && { opacity: 0.85 }]} accessibilityRole="button">
-        <Text style={s.btnText}>{started ? 'Continue the tour  ›' : 'Start the tour  ›'}</Text>
+      <Text style={s.body}>Three quick tips to get you writing. After that, every page has a ? Tips button at the top whenever you want a refresher.</Text>
+      <Pressable onPress={() => openTour('quick')} style={({ pressed }) => [s.btn, pressed && { opacity: 0.85 }]} accessibilityRole="button">
+        <Text style={s.btnText}>Start the quick start  ›</Text>
       </Pressable>
       <Pressable onPress={() => setTourHidden(true)} style={({ pressed }) => [s.hideBtn, pressed && { opacity: 0.8 }]} accessibilityRole="button">
-        <Text style={s.hideText}>Hide the tour</Text>
+        <Text style={s.hideText}>Not now</Text>
       </Pressable>
       <Text style={s.hide}>You can always find it again in ⚙ Settings.</Text>
     </View>

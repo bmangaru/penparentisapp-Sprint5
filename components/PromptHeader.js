@@ -20,6 +20,7 @@ import { colors, themed } from '../theme';
 import { LEVEL_LABEL, nextLevel, nextPrompt, promptForDay } from '../prompts';
 import usePromptLevel, { LEVEL_STYLE } from './usePromptLevel';
 import { useToday } from '../writingStore';
+import TipsButton, { HeaderButtons } from './TipsButton';
 
 export const PROMPT_HIDDEN_KEY = 'pp.promptHidden.v1';
 
@@ -45,16 +46,19 @@ export default function PromptHeader({ title, onWrite }) {
         title={title}
         subtitle="Small goals, kept quietly."
         right={
-          <Pressable onPress={() => setHide(false)} hitSlop={6} style={s.show} accessibilityRole="button">
-            <Text style={s.showText}>✦ Show prompt</Text>
-          </Pressable>
+          <HeaderButtons>
+            <TipsButton page="brainstorm" />
+            <Pressable onPress={() => setHide(false)} hitSlop={6} style={s.show} accessibilityRole="button">
+              <Text style={s.showText}>✦ Prompt</Text>
+            </Pressable>
+          </HeaderButtons>
         }
       />
     );
   }
 
   return (
-    <Header title={title}>
+    <Header title={title} right={<TipsButton page="brainstorm" />}>
       <View style={s.row}>
         <View style={{ flex: 1 }}>
           <View style={s.tools}>
