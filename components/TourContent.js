@@ -55,7 +55,7 @@ const toWriter = [
   },
   {
     target: 'bs.start', inline: 'bs.start', marks: ['bs.startBtn'], markRound: 16, tab: 'Brainstorm', skipIf: onWriter,
-    text: 'Open the writing page.', task: 'Tap the big blue button.', on: (ev) => ev === 'writer-open',
+    text: 'Open the writing page.', task: 'Tap the big button under your rings.', on: (ev) => ev === 'writer-open',
   },
 ];
 
@@ -76,10 +76,6 @@ export const CHAPTERS = [
         title: 'Your three rings', text: 'Minutes writing, words written and sessions. They fill as you write and close at today’s goal. Edit goals sets your usual goal, and each day you can pick a lighter day, a stretch day or a rest day.',
       }),
       tip({
-        target: 'bs.start', inline: 'bs.start', tab: 'Brainstorm', offNote: offInTour('This button'),
-        title: 'Start writing', text: 'Opens your writing page, right where you left off. What you write is saved on your phone and counts toward your rings and medals.',
-      }),
-      tip({
         target: 'bs.offline', inline: 'bs.offline', tab: 'Brainstorm', offNote: offInTour('Log offline writing'),
         title: 'Wrote somewhere else?', text: 'Log writing from Word, a notebook or another app. It counts toward your rings and most medals.',
       }),
@@ -89,10 +85,17 @@ export const CHAPTERS = [
       }),
       tip({
         target: 'tips.brainstorm', tab: 'Brainstorm', round: 999, offNote: offInTour('Tips'),
-        title: 'Need help later?', text: 'Every page has a ? Tips button up here. Next, a quick look at the writing page.',
+        title: 'Need help later?', text: 'Every page has a ? Tips button up here. Tap it any time for a quick look at just that page.',
       }),
+      {
+        // Its own step: you open the writing page yourself, with the real
+        // button (no colour or label in the text: it's blue, or gold once
+        // today's goals are met, and its words change with the day).
+        target: 'bs.start', inline: 'bs.start', marks: ['bs.startBtn'], markRound: 16, tab: 'Brainstorm',
+        title: 'Your writing page', text: 'This big button opens it, right where you left off. It turns gold once today’s goals are met. Everything you write is saved on your phone and counts toward your rings and medals.',
+        task: 'Tap it to open your writing page.', on: (ev) => ev === 'writer-open',
+      },
       tip({
-        go: { tab: 'Brainstorm', screen: 'BrainstormWriter' },
         target: 'writer.prompt', inline: true, wait: true, noTyping: true, marks: ['writer.prompt'],
         title: 'Stuck? Try a prompt', text: 'This is your writing page. ✦ Prompt shows a short question to get you going. Tap its level for Simple, Thoughtful or Deep, and ↻ for another. Prompts never count as your words.',
       }),
