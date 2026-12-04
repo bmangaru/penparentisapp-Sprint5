@@ -359,6 +359,9 @@ export default function TourLayer({ host = 'root' }) {
 
   // Centred cards: drawn in the newest open sheet (or over the app).
   const centred = run.phase === 'done' || (step && !step.target);
+  // A page's tips just ended with no new medal: TourOverlay closes them; draw nothing meanwhile.
+  const quietEnd = run.phase === 'done' && !run.earned && getTourChapters()[run.ch]?.tips && !getTourChapters()[run.ch]?.alwaysDone;
+  if (quietEnd) return null;
   if (centred) {
     if (topHost() !== host) return null;
     return (
@@ -961,9 +964,9 @@ const TIER_CHEER = {
   diamond: 'You’ve seen every page’s tips. Thank you for exploring Pen Parentis!',
 };
 
-// After the quick start, or a page's tips: a medal if one was earned, how far
-// along the Tour Guide medal is, and the next page's tips one tap away (so the
-// tour never just stops).
+// The end of the quick start (always), or of a page's tips that earned a
+// Tour Guide tier. One button: you carry on exploring on your own. (No "next
+// tips" and no credits here: the pulsing ? Tips buttons show what's left.)
 function DoneCard({ ch, earned }) {
   const tour = useTour();
   const won = earned && earned.length ? earned[earned.length - 1] : null;
@@ -979,41 +982,7 @@ function DoneCard({ ch, earned }) {
   const done = { ...(tour?.done || {}), [chapter.id]: true };
   const n = ids.filter((id) => done[id]).length;
   const nextTier = TIERS.find(([k]) => n < k);
-  // Every set of tips done: on to the thank-you and the credits.
-  const theEnd = n >= ids.length;
   const quick = chapter.id === 'quick';
-  // The next tips you haven't seen, in the suggested order after this one
-  // (TourContent.js: quick start → writing page → Brainstorm → Home →
-  // Calendar → Eventbrite → Community; the quick start always leads to the
-  // writing page's).
-  let next = -1;
-  if (quick) next = ids.indexOf('writer');
-  else {
-    for (let k = 1; k < ids.length && next < 0; k += 1) {
-      const j = (ch + k) % ids.length;
-      if (ids[j] !== 'quick' && !done[ids[j]]) next = j;
-    }
-  }
-  if (next >= 0 && done[ids[next]] && !quick) next = -1;
-  function goNext() {
-    if (theEnd) { stopTour(); setTimeout(() => openTour('__end'), 250); return; }
-    stopTour();
-    if (next < 0) return;
-    if (ids[next] === 'writer') {
-      // The writing page's tips run on the writing page: open it, then start.
-      tourGo({ tab: 'Brainstorm', screen: 'BrainstormWriter' });
-      let tries = 0;
-      const wait = setInterval(() => {
-        tries += 1;
-        if (getRun()) { clearInterval(wait); return; } // something else started
-        if (getTarget('writer.page')) { clearInterval(wait); setTimeout(() => startChapter(next), 350); }
-        else if (tries > 30) clearInterval(wait); // ~3 s: the page never opened
-      }, 100);
-      return;
-    }
-    setTimeout(() => startChapter(next), 250); // its first tip takes you to that tab
-  }
-  const nextName = next >= 0 ? chapters[next].title : null;
   return (
     <View style={[c.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
       {won ? (
@@ -1028,34 +997,16 @@ function DoneCard({ ch, earned }) {
       ) : (
         <>
           <View style={c.bigCheck}><Ionicons name="checkmark" size={32} color="#FFFFFF" /></View>
-          <Text style={[c.cardTitle, { color: colors.ink }]}>{quick ? 'You’re all set' : `${chapter.title} tips done`}</Text>
+          <Text style={[c.cardTitle, { color: colors.ink }]}>You’re all set</Text>
         </>
       )}
-      {theEnd ? null : (
+      {nextTier ? (
         <Text style={[c.cardText, { color: colors.body }]}>
-          {quick
-            ? 'Next, a few tips for the writing page. After that, any page with a pulsing ? Tips button and a red dot has tips you haven’t seen yet.'
-            : 'Keep exploring: every page has a ? Tips button at the top. The pulsing ones with a red dot are still to see.'}
+          Explore at your own pace. A pulsing <Text style={{ fontWeight: '800', color: colors.ink }}>? Tips</Text> button with a red dot means that page has tips you haven’t seen. {nextTier[0] - n} more for the <Text style={{ fontWeight: '800', color: TIER_TINT[nextTier[1]] }}>{nextTier[1]} Tour Guide</Text> medal.
         </Text>
-      )}
-      <Text style={[c.cardText, { color: colors.body }]}>
-        {n} of {ids.length} sets of tips
-        {nextTier ? <Text> · {nextTier[0] - n} more for the <Text style={{ fontWeight: '800', color: TIER_TINT[nextTier[1]] }}>{nextTier[1]} Tour Guide</Text> medal</Text> : null}
-      </Text>
-      <View style={[c.track, { backgroundColor: colors.line }]}><View style={[c.fill, { width: `${Math.max(4, (n / ids.length) * 100)}%`, backgroundColor: colors.royal }]} /></View>
-      <View style={c.cardRow}>
-        <Pressable onPress={stopTour} style={[c.cardBtn, { borderColor: colors.royal, borderWidth: 1.5 }]} accessibilityRole="button">
-          <Text style={[c.cardBtnText, { color: colors.royal }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{quick ? 'Not now' : 'Explore on my own'}</Text>
-        </Pressable>
-        {theEnd || next >= 0 ? (
-          <Pressable onPress={goNext} style={[c.cardBtn, c.cardBtnFill]} accessibilityRole="button">
-            <Text style={c.nextKick}>{theEnd ? 'THE END' : 'NEXT'}</Text>
-            <Text style={[c.cardBtnText, { color: '#FFFFFF' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{theEnd ? 'Thank you & credits ›' : `${nextName} tips ›`}</Text>
-          </Pressable>
-        ) : null}
-      </View>
-      <Pressable onPress={() => startChapter(ch, quick ? 1 : 0)} hitSlop={8} style={{ alignSelf: 'center', marginTop: 12 }} accessibilityRole="button" accessibilityLabel="See these tips again">
-        <Text style={[c.cardNote, { color: colors.royal, fontWeight: '800', marginTop: 0 }]}>↺ See these again</Text>
+      ) : null}
+      <Pressable onPress={stopTour} style={[c.cardBtn, c.cardBtnFill, { marginTop: 16, flex: 0, alignSelf: 'stretch' }]} accessibilityRole="button">
+        <Text style={[c.cardBtnText, { color: '#FFFFFF' }]}>{quick ? 'Start exploring ›' : 'Keep exploring ›'}</Text>
       </Pressable>
     </View>
   );

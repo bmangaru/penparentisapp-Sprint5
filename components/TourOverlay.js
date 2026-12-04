@@ -3,7 +3,7 @@
 // redraws, so a switch doesn't stop the tour).
 //   • Moves the app for a step (e.g. to the Home tab first).
 //   • When a set of tips finishes: ticks it; a new Tour Guide tier shows on
-//     its card, with the next page's tips one tap away.
+//     its card; otherwise a page's tips just close.
 //     The first time every chapter is done, the thank-you & credits follow.
 
 import React, { useEffect } from 'react';
@@ -90,10 +90,13 @@ export default function TourOverlay({ navRef }) {
       // A new Tour Guide tier shows on the chapter's card (not a pop-up,
       // which iOS can't show while a sheet is closing).
       const tiers = newlyEarned.filter((m) => m.id === 'tour');
-      if (first) { stopTour(); setTimeout(() => openTour('__end'), 300); return; }
-      // A new tier shows on the done card, which also points to the next
-      // page's tips.
-      if (tiers.length) setTourEarned(tiers);
+      // A new Tour Guide tier: its card celebrates it. Otherwise a page's tips
+      // just close, and you carry on exploring (no "next" card, no credits:
+      // the pulsing ? Tips buttons show what's left). The quick start always
+      // ends on its short "You're all set" card.
+      if (tiers.length) { setTourEarned(tiers); return; }
+      const chapter = CHAPTERS[idx];
+      if (chapter?.tips && !chapter.alwaysDone) stopTour();
     });
     return () => { setTourNavigator(null); setTourReveal(null); setTourSwipe(null); setTourChapterDone(null); };
   }, [navRef]);
