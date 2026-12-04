@@ -1,4 +1,6 @@
 // components/TourContent.js — the quick start and each page's tips.
+// Order = the suggested path after the quick start: the writing page (where
+// it leaves you), back to Brainstorm, then the other tabs left to right.
 // (The old 10-chapter, 52-step tour was too long. Now: a 4-card quick start
 // the first time, and a gold ? Tips button in each page's header that runs
 // just that page's 2 to 4 tips. Settings → Tips & quick start lists them all.)
@@ -79,23 +81,20 @@ export const CHAPTERS = [
     ],
   },
   {
-    id: 'home', tips: true, title: 'Home', short: 'Home', sub: 'Settings, the blog, socials and supporters',
+    id: 'writer', tips: true, title: 'Writing page', short: 'Writing page', sub: 'Prompts, Aa, Pause, and saving',
     steps: [
+      ...toWriter,
       tip({
-        go: { tab: 'Home' }, target: 'home.settings', inline: 'home.top', marks: ['home.settings'], markRound: 20, tab: 'Home', offNote: offInTour('Settings'),
-        title: 'Settings', text: 'Light or dark, your writing reminders and notifications, and every page’s tips.',
+        target: 'writer.prompt', inline: true, wait: true, noTyping: true, marks: ['writer.prompt'],
+        title: 'Stuck? Try a prompt', text: '✦ Prompt shows a short question to get you going. Tap its level for Simple, Thoughtful or Deep, and ↻ for another. Prompts never count as your words.',
       }),
       tip({
-        target: 'home.blog', inline: 'home.blog', tab: 'Home', marks: ['blog.prev', 'blog.next'],
-        title: 'From the blog', text: 'The newest posts from penparentis.org. Swipe or use the arrows, and tap a post to read it in the app.',
+        target: 'writer.page', inline: true, wait: true, noTyping: true, marks: ['writer.aa', 'writer.pause'],
+        title: 'Aa and Pause', text: 'Aa changes the text size and turns on Focus mode: just you and your words. Pause stops the clock when life calls; typing starts it again.',
       }),
       tip({
-        target: 'home.socials', inline: 'home.socials', tab: 'Home', offNote: offInTour('These buttons', true),
-        title: 'Website & socials', text: 'Visit penparentis.org, or follow Pen Parentis on Facebook, Instagram, LinkedIn, X and Bluesky.',
-      }),
-      tip({
-        target: 'home.supporters', inline: 'home.supporters', box: 'home.karma', tab: 'Home', offNote: offInTour('Get Karma'),
-        title: 'Our supporters', text: 'Get Karma keeps the salons free, and the names scrolling here keep Pen Parentis going. Thank you!',
+        target: 'writer.finish', inline: true, wait: true, noTyping: true, marks: ['writer.finish'], markRound: 14,
+        title: 'Save & check in', text: 'When you’re done, you’ll see what you wrote, today’s rings, the medals you moved, and you can pick how writing felt.',
       }),
     ],
   },
@@ -121,20 +120,23 @@ export const CHAPTERS = [
     ],
   },
   {
-    id: 'writer', tips: true, title: 'Writing page', short: 'Writing page', sub: 'Prompts, Aa, Pause, and saving',
+    id: 'home', tips: true, title: 'Home', short: 'Home', sub: 'Settings, the blog, socials and supporters',
     steps: [
-      ...toWriter,
       tip({
-        target: 'writer.prompt', inline: true, wait: true, noTyping: true, marks: ['writer.prompt'],
-        title: 'Stuck? Try a prompt', text: '✦ Prompt shows a short question to get you going. Tap its level for Simple, Thoughtful or Deep, and ↻ for another. Prompts never count as your words.',
+        go: { tab: 'Home' }, target: 'home.settings', inline: 'home.top', marks: ['home.settings'], markRound: 20, tab: 'Home', offNote: offInTour('Settings'),
+        title: 'Settings', text: 'Light or dark, your writing reminders and notifications, and every page’s tips.',
       }),
       tip({
-        target: 'writer.page', inline: true, wait: true, noTyping: true, marks: ['writer.aa', 'writer.pause'],
-        title: 'Aa and Pause', text: 'Aa changes the text size and turns on Focus mode: just you and your words. Pause stops the clock when life calls; typing starts it again.',
+        target: 'home.blog', inline: 'home.blog', tab: 'Home', marks: ['blog.prev', 'blog.next'],
+        title: 'From the blog', text: 'The newest posts from penparentis.org. Swipe or use the arrows, and tap a post to read it in the app.',
       }),
       tip({
-        target: 'writer.finish', inline: true, wait: true, noTyping: true, marks: ['writer.finish'], markRound: 14,
-        title: 'Save & check in', text: 'When you’re done, you’ll see what you wrote, today’s rings, the medals you moved, and you can pick how writing felt.',
+        target: 'home.socials', inline: 'home.socials', tab: 'Home', offNote: offInTour('These buttons', true),
+        title: 'Website & socials', text: 'Visit penparentis.org, or follow Pen Parentis on Facebook, Instagram, LinkedIn, X and Bluesky.',
+      }),
+      tip({
+        target: 'home.supporters', inline: 'home.supporters', box: 'home.karma', tab: 'Home', offNote: offInTour('Get Karma'),
+        title: 'Our supporters', text: 'Get Karma keeps the salons free, and the names scrolling here keep Pen Parentis going. Thank you!',
       }),
     ],
   },

@@ -982,8 +982,10 @@ function DoneCard({ ch, earned }) {
   // Every set of tips done: on to the thank-you and the credits.
   const theEnd = n >= ids.length;
   const quick = chapter.id === 'quick';
-  // The next tips you haven't seen, in tab order after this one (the quick
-  // start always leads to the writing page's).
+  // The next tips you haven't seen, in the suggested order after this one
+  // (TourContent.js: quick start → writing page → Brainstorm → Home →
+  // Calendar → Eventbrite → Community; the quick start always leads to the
+  // writing page's).
   let next = -1;
   if (quick) next = ids.indexOf('writer');
   else {

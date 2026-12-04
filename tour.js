@@ -14,7 +14,7 @@ export const TOUR_KEY = 'pp.tour.v1';
 // uses the same ids).
 // Only these count toward the Tour Guide medal, so a chapter that was
 // renamed or removed in an update doesn't count twice.
-export const TOUR_CHAPTER_IDS = ['quick', 'home', 'brainstorm', 'writer', 'calendar', 'eventbrite', 'community'];
+export const TOUR_CHAPTER_IDS = ['quick', 'writer', 'brainstorm', 'home', 'calendar', 'eventbrite', 'community'];
 const EMPTY = { done: {}, ever: {}, hidden: false, finished: false };
 
 let state = null;
