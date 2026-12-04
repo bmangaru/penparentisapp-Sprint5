@@ -15,6 +15,7 @@ import { Text } from '../components/AppText';
 import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Header, openLink } from '../components/ui';
+import TipsButton from '../components/TipsButton';
 import { colors, lift, radius, space, themed, dk, isDark } from '../theme';
 import { LINKS } from '../links';
 import { BrandButton, DISCORD_BLURPLE, FACEBOOK_BLUE } from '../components/LinkButtons';
@@ -26,7 +27,7 @@ const TABLE_HEIGHT = 540;
 export default function CommunitiesScreen() {
   return (
     <Screen>
-      <Header title="Community" subtitle="The National Writer-Parent Hub" />
+      <Header title="Community" subtitle="The National Writer-Parent Hub" right={<TipsButton page="community" />} />
       <View style={s.pad}>
         <TourTarget id="com.links" style={{ gap: space.sm }}>
         <TourInline at="com.links" flush />

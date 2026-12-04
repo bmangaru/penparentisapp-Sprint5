@@ -64,11 +64,11 @@ export const MEDALS = [
     tiers: [10, 100, 500, 2000],
   },
   {
-    // The app tour: chapters finished (ever; starting over doesn't take it away).
-    // Bronze 3 · Silver 6 · Gold 9 · Diamond 10 (all of them). Change here.
-    id: 'tour', name: 'Tour Guide', icon: 'compass-outline', unit: 'chapters',
-    desc: 'Finish chapters of the app tour. Every chapter counts toward the next tier; all ten earn Diamond.',
-    tiers: [3, 6, 9, 10],
+    // The quick start and each page's tips (ever finished). Bronze 1 (the
+    // quick start, usually) · Silver 3 · Gold 5 · Diamond 7 (all). Change here.
+    id: 'tour', name: 'Tour Guide', icon: 'compass-outline', unit: 'tip sets',
+    desc: 'Finish the quick start and each page’s tips (the ? Tips button at the top of every page). All seven earn Diamond.',
+    tiers: [1, 3, 5, 7],
   },
 ];
 

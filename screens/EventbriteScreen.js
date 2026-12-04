@@ -18,6 +18,7 @@ import { Text } from '../components/AppText';
 import { Ionicons, FontAwesome } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { Screen, Header, openLink } from '../components/ui';
+import TipsButton from '../components/TipsButton';
 import { colors, lift, radius, space, themed } from '../theme';
 import { LINKS } from '../links';
 import { eventWhen, loadEvents, upcoming, youtubeFor } from '../eventsService';
@@ -139,7 +140,7 @@ export default function EventbriteScreen({ route }) {
 
   return (
     <Screen scrollRef={scrollRef}>
-      <Header title="Eventbrite" subtitle="Pen Parentis events · free to join" />
+      <Header title="Eventbrite" subtitle="Pen Parentis events · free to join" right={<TipsButton page="eventbrite" />} />
       <View style={s.pad}>
         {/* ---------- Coming up ---------- */}
         <View style={s.titleRow} onLayout={(e) => { listY.current = e.nativeEvent.layout.y; }}>

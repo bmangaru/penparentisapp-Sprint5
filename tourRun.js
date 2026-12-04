@@ -101,6 +101,8 @@ let goTo = null;        // (go) => navigate somewhere for a step
 let reveal = null;      // (routeKey) => show that page (its tab, nothing on top of it)
 let chapterDone = null; // (chapterIndex) => mark it, medals…
 export function setTourNavigator(fn) { goTo = fn; }
+// Go somewhere from a tour card ({ tab, screen? }), e.g. the writing page after the quick start.
+export function tourGo(go) { if (goTo) goTo(go); }
 export function setTourReveal(fn) { reveal = fn; }
 let swiper = null;      // (dir) => the next tab (+1) or the one before (-1)
 export function setTourSwipe(fn) { swiper = fn; }

@@ -24,6 +24,7 @@ import DonorCrawl from '../components/DonorCrawl';
 import BlogCarousel from '../components/BlogCarousel';
 import TourCard from '../components/TourCard';
 import TourTarget from '../components/TourTarget';
+import TipsButton, { HeaderButtons } from '../components/TipsButton';
 import { TourInline } from '../components/TourLayer';
 import { tourEvent } from '../tourRun';
 import { colors, lift, radius, space, themed } from '../theme';
@@ -71,12 +72,15 @@ export default function HomeScreen() {
         title="Pen Parentis"
         subtitle="parenting done, write."
         right={(
+          <HeaderButtons>
+          <TipsButton page="home" />
           <TourTarget id="home.settings">
             <Pressable onPress={() => setSettingsOpen('root')} hitSlop={6} style={s.settings} accessibilityRole="button" accessibilityLabel="Settings">
               <Ionicons name="settings-outline" size={14} color="#F2C14E" />
               <Text style={s.settingsText}>Settings</Text>
             </Pressable>
           </TourTarget>
+          </HeaderButtons>
         )}
       />
 

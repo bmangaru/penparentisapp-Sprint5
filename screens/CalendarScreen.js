@@ -20,6 +20,7 @@ import { Text } from '../components/AppText';
 import { Ionicons, FontAwesome } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { Screen, Header, openLink } from '../components/ui';
+import TipsButton from '../components/TipsButton';
 import Rings, { RING_COLORS } from '../components/Rings';
 import RingStats from '../components/RingStats';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -187,7 +188,7 @@ export default function CalendarScreen({ navigation, route }) {
 
   return (
     <Screen scrollRef={scrollRef}>
-      <Header title="Calendar" subtitle="Every day you showed up to write" />
+      <Header title="Calendar" subtitle="Every day you showed up to write" right={<TipsButton page="calendar" />} />
       <View style={s.pad}>
         {/* ---------- Top cards: Today's rings · Feelings · Medals · Countdown ----------
             Each has its own page. The calendar switch below jumps to its

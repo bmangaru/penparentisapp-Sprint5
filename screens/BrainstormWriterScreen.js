@@ -42,6 +42,7 @@ import { LEVEL_LABEL, nextLevel, nextPrompt, promptForDay } from '../prompts';
 import usePromptLevel, { LEVEL_STYLE } from '../components/usePromptLevel';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import TourTarget from '../components/TourTarget';
+import TipsButton from '../components/TipsButton';
 import { TourInline } from '../components/TourLayer';
 import { isTourTarget, minimizeTour, nextStep, stepOf, tourEvent, useRun } from '../tourRun';
 import { Ionicons } from '@expo/vector-icons';
@@ -508,6 +509,7 @@ export default function BrainstormWriterScreen({ navigation, route }) {
             </Pressable>
           ) : null}
           <SaveBadge state={saveState} />
+          {!focus ? <TipsButton page="writer" compact /> : null}
         </View>
         {focus ? (
           <TourTarget id="writer.exitFocus">
