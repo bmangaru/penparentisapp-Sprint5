@@ -986,7 +986,19 @@ function DoneCard({ ch, earned }) {
   function finish() {
     if (theEnd) { stopTour(); setTimeout(() => openTour('__end'), 250); return; }
     stopTour();
-    if (quick) tourGo({ tab: 'Brainstorm', screen: 'BrainstormWriter' });
+    if (!quick) return;
+    // The quick start ends on the writing page, with its tips already open
+    // (an empty page right after the tour looked like a bug).
+    tourGo({ tab: 'Brainstorm', screen: 'BrainstormWriter' });
+    const writer = chapters.findIndex((x) => x.id === 'writer');
+    if (writer < 0) return;
+    let tries = 0;
+    const wait = setInterval(() => {
+      tries += 1;
+      if (getRun()) { clearInterval(wait); return; } // something else started
+      if (getTarget('writer.page')) { clearInterval(wait); setTimeout(() => startChapter(writer), 350); }
+      else if (tries > 30) clearInterval(wait); // ~3 s: the page never opened
+    }, 100);
   }
   return (
     <View style={[c.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
@@ -1006,7 +1018,7 @@ function DoneCard({ ch, earned }) {
         </>
       )}
       {quick ? (
-        <Text style={[c.cardText, { color: colors.body }]}>Tap <Text style={{ fontWeight: '800', color: colors.ink }}>? Tips</Text> at the top of any page for a quick look at just that page.</Text>
+        <Text style={[c.cardText, { color: colors.body }]}>A pulsing <Text style={{ fontWeight: '800', color: colors.ink }}>? Tips</Text> button with a red dot means that page has tips you haven’t seen. Each page you see counts toward the next Tour Guide medal. The writing page’s tips are up first.</Text>
       ) : null}
       <Text style={[c.cardText, { color: colors.body }]}>
         {n} of {ids.length} sets of tips
