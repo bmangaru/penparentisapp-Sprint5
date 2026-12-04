@@ -3,16 +3,15 @@
 // redraws, so a switch doesn't stop the tour).
 //   • Moves the app for a step (e.g. to the Home tab first).
 //   • When a set of tips finishes: ticks it; a new Tour Guide tier shows on
-//     its card; otherwise a page's tips just close.
-//     The first time every chapter is done, the thank-you & credits follow.
+//     its card; otherwise a page's tips just close (Home's card ticks it off).
 
 import React, { useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
 import TourLayer from './TourLayer';
-import { CHAPTERS, CHAPTER_IDS } from './TourContent';
+import { CHAPTERS } from './TourContent';
 import { CommonActions, StackActions } from '@react-navigation/native';
 import { setTourChapterDone, setTourChapters, setTourEarned, setTourNavigator, setTourReveal, setTourSwipe, stopTour } from '../tourRun';
-import { markChapter, openTour } from '../tour';
+import { markChapter, TOUR_CHAPTER_IDS } from '../tour';
 import { syncMedals } from '../writingStore';
 
 setTourChapters(CHAPTERS);
@@ -85,7 +84,10 @@ export default function TourOverlay({ navRef }) {
       if (next) nav.navigate(next.name);
     });
     setTourChapterDone(async (idx) => {
-      const first = await markChapter(CHAPTERS[idx].id, CHAPTER_IDS);
+      // The quick start covers Brainstorm and the writing page, so their ?
+      // Tips buttons stop pulsing too.
+      const id = CHAPTERS[idx].id;
+      await markChapter(id === 'quick' ? ['quick', 'brainstorm', 'writer'] : id, TOUR_CHAPTER_IDS);
       const { newlyEarned } = await syncMedals();
       // A new Tour Guide tier shows on the chapter's card (not a pop-up,
       // which iOS can't show while a sheet is closing).

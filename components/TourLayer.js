@@ -29,7 +29,7 @@ import {
 } from '../tourRun';
 
 const safeCall = (fn) => { try { return !!fn(); } catch { return true; } };
-import { openTour, useTour } from '../tour';
+import { openTour, useTour, TOUR_CHAPTER_IDS } from '../tour';
 
 const DIM = 'rgba(3,6,15,';
 const TOUR_MEDAL = MEDALS.find((m) => m.id === 'tour');
@@ -927,12 +927,12 @@ function WelcomeCard() {
       <WrittenTagline play={play} />
       <Text style={[c.cardTitle, { color: colors.ink }]}>Welcome to Pen Parentis</Text>
       <Text style={[c.cardText, { color: colors.body }]}>
-        Thank you for downloading our app! Here’s a one-minute quick start: three tips, then you’re writing.
+        Thank you for downloading our app! Here’s a quick start: your Brainstorm page and your writing page, in a couple of minutes.
       </Text>
       <View style={[c.medalList, { borderColor: colors.line }]}>
         <View style={c.medalRow}>
           <Medal medal={TOUR_MEDAL} tier="bronze" size={26} />
-          <Text style={[c.medalText, { color: colors.body }]}>Earn the <Text style={{ fontWeight: '800', color: colors.ink }}>Tour Guide</Text> medal: Bronze for this quick start, up to Diamond for every page’s tips.</Text>
+          <Text style={[c.medalText, { color: colors.body }]}>Earn the <Text style={{ fontWeight: '800', color: colors.ink }}>Tour Guide</Text> medal: Bronze for this quick start, up to Diamond as you explore the other pages’ tips.</Text>
         </View>
       </View>
       <View style={c.cardRow}>
@@ -951,16 +951,16 @@ function WelcomeCard() {
 // ---------------------------------------------------------------------------
 // Chapter done.
 // ---------------------------------------------------------------------------
-const TIERS = [[1, 'Bronze'], [3, 'Silver'], [5, 'Gold'], [7, 'Diamond']];
+const TIERS = [[1, 'Bronze'], [2, 'Silver'], [4, 'Gold'], [5, 'Diamond']]; // medals.js tour tiers
 // Each medal's name in its own colour.
 const TIER_TINT = { Bronze: '#C98A52', Silver: '#AEB6C7', Gold: '#E0AE45', Diamond: '#9D8CFF' };
 
 const TIER_NAME = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold', diamond: 'Diamond' };
-// What each Tour Guide tier celebrates (Bronze 1 · Silver 3 · Gold 5 · Diamond 7 sets of tips).
+// What each Tour Guide tier celebrates (Bronze 1 · Silver 2 · Gold 4 · Diamond 5 sets of tips).
 const TIER_CHEER = {
   bronze: 'Your first tips are done. Welcome to Pen Parentis!',
-  silver: 'Three sets of tips. You know your way around.',
-  gold: 'Five sets of tips. Nearly every page explored!',
+  silver: 'Your first page explored. You know your way around.',
+  gold: 'Three pages explored. Just one to go!',
   diamond: 'You’ve seen every page’s tips. Thank you for exploring Pen Parentis!',
 };
 
@@ -977,12 +977,18 @@ function DoneCard({ ch, earned }) {
     Animated.spring(pop, { toValue: 1, friction: 4, tension: 120, useNativeDriver: true }).start();
   }, [won?.earnedTier]);
   const chapters = getTourChapters();
-  const ids = chapters.map((x) => x.id);
+  const ids = TOUR_CHAPTER_IDS;
   const chapter = chapters[ch];
   const done = { ...(tour?.done || {}), [chapter.id]: true };
   const n = ids.filter((id) => done[id]).length;
   const nextTier = TIERS.find(([k]) => n < k);
   const quick = chapter.id === 'quick';
+  // The quick start ends on the writing page it opened: close it, back to
+  // Brainstorm, where you started.
+  function finish() {
+    stopTour();
+    if (quick) tourGo({ tab: 'Brainstorm' });
+  }
   return (
     <View style={[c.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
       {won ? (
@@ -1000,12 +1006,16 @@ function DoneCard({ ch, earned }) {
           <Text style={[c.cardTitle, { color: colors.ink }]}>You’re all set</Text>
         </>
       )}
-      {nextTier ? (
+      {quick ? (
+        <Text style={[c.cardText, { color: colors.body }]}>
+          Explore the rest at your own pace. The card on <Text style={{ fontWeight: '800', color: colors.ink }}>Home</Text> lists the other pages’ tips and ticks each one off, and a pulsing <Text style={{ fontWeight: '800', color: colors.ink }}>? Tips</Text> button means that page has tips you haven’t seen.
+        </Text>
+      ) : nextTier ? (
         <Text style={[c.cardText, { color: colors.body }]}>
           Explore at your own pace. A pulsing <Text style={{ fontWeight: '800', color: colors.ink }}>? Tips</Text> button with a red dot means that page has tips you haven’t seen. {nextTier[0] - n} more for the <Text style={{ fontWeight: '800', color: TIER_TINT[nextTier[1]] }}>{nextTier[1]} Tour Guide</Text> medal.
         </Text>
       ) : null}
-      <Pressable onPress={stopTour} style={[c.cardBtn, c.cardBtnFill, { marginTop: 16, flex: 0, alignSelf: 'stretch' }]} accessibilityRole="button">
+      <Pressable onPress={finish} style={[c.cardBtn, c.cardBtnFill, { marginTop: 16, flex: 0, alignSelf: 'stretch' }]} accessibilityRole="button">
         <Text style={[c.cardBtnText, { color: '#FFFFFF' }]}>{quick ? 'Start exploring ›' : 'Keep exploring ›'}</Text>
       </Pressable>
     </View>

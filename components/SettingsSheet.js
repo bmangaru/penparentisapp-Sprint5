@@ -522,7 +522,7 @@ function TourPage({ onClose }) {
   const pages = CHAPTERS.filter((c) => c.id !== 'quick');
   return (
     <View>
-      <Foot>Every page has a gold ? Tips button at the top with a few quick tips about just that page. They’re all here too. {doneN} of {TOUR_CHAPTER_IDS.length} seen.</Foot>
+      <Foot>Every page has a gold ? Tips button at the top with a few quick tips about just that page. They’re all here too. The quick start covers Brainstorm and the writing page. {doneN} of {TOUR_CHAPTER_IDS.length} toward the Tour Guide medal.</Foot>
       {touring ? <Foot>Tips are showing right now, so these are off until you close them.</Foot> : null}
       <Group style={{ marginTop: 10 }}>
         {pages.map((c) => (

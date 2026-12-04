@@ -10,11 +10,13 @@ import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export const TOUR_KEY = 'pp.tour.v1';
-// The quick start and each page's tips, in order (components/TourContent.js
-// uses the same ids).
-// Only these count toward the Tour Guide medal, so a chapter that was
-// renamed or removed in an update doesn't count twice.
-export const TOUR_CHAPTER_IDS = ['quick', 'writer', 'brainstorm', 'home', 'calendar', 'eventbrite', 'community'];
+// What counts toward the Tour Guide medal: the quick start (which covers
+// Brainstorm and the writing page) and the four pages you explore on your own
+// (components/TourContent.js uses the same ids). Only these count, so a
+// chapter that was renamed or removed in an update doesn't count twice.
+export const TOUR_CHAPTER_IDS = ['quick', 'home', 'calendar', 'eventbrite', 'community'];
+// The pages on Home's checklist card (components/TourCard.js).
+export const EXPLORE_IDS = ['home', 'calendar', 'eventbrite', 'community'];
 const EMPTY = { done: {}, ever: {}, hidden: false, finished: false };
 
 let state = null;
@@ -48,10 +50,13 @@ export function allDone(done, chapterIds) {
 }
 
 // Marks a chapter done. Returns true when this finished the whole tour for the first time.
+// id can be a list (the quick start also ticks the Brainstorm and writing page tips).
 export async function markChapter(id, chapterIds) {
   const cur = await loadTour();
-  const done = { ...cur.done, [id]: true };
-  const ever = { ...(cur.ever || cur.done || {}), [id]: true };
+  const ids = Array.isArray(id) ? id : [id];
+  const add = Object.fromEntries(ids.map((x) => [x, true]));
+  const done = { ...cur.done, ...add };
+  const ever = { ...(cur.ever || cur.done || {}), ...add };
   const nowFinished = allDone(done, chapterIds);
   const first = nowFinished && !cur.finished;
   await save({ ...cur, done, ever, finished: cur.finished || nowFinished });

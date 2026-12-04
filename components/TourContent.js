@@ -1,6 +1,7 @@
 // components/TourContent.js — the quick start and each page's tips.
-// Order = the suggested path after the quick start: the writing page (where
-// it leaves you), back to Brainstorm, then the other tabs left to right.
+// The quick start covers Brainstorm and the writing page. The other pages
+// (Home, Calendar, Eventbrite, Community) are explored freely: Home's card
+// (components/TourCard.js) ticks each one off once its tips are seen.
 // (The old 10-chapter, 52-step tour was too long. Now: a 4-card quick start
 // the first time, and a gold ? Tips button in each page's header that runs
 // just that page's 2 to 4 tips. Settings → Tips & quick start lists them all.)
@@ -63,20 +64,45 @@ const tip = (t) => ({ info: true, look: true, ...t });
 
 export const CHAPTERS = [
   {
-    id: 'quick', tips: true, alwaysDone: true, title: 'Quick start', short: 'Quick start', sub: 'The basics in one minute',
+    // The quick start: the Brainstorm page, then the writing page (opened for
+    // you). Finishing it also ticks the Brainstorm and writing page tips.
+    // Home, Calendar, Eventbrite and Community are left for you to explore
+    // (Home's card lists them, with a ✓ as each is seen).
+    id: 'quick', tips: true, alwaysDone: true, title: 'Quick start', short: 'Quick start', sub: 'Brainstorm and the writing page',
     steps: [
       { kind: 'welcome', go: { tab: 'Brainstorm' } },
       tip({
-        target: 'bs.today', inline: 'bs.today', tab: 'Brainstorm',
-        title: 'Your three rings', text: 'Minutes writing, words written and sessions. They fill as you write, and close when you reach today’s goal. Edit goals changes them any time.',
+        target: 'bs.today', inline: 'bs.today', tab: 'Brainstorm', marks: ['bs.editGoals'], markRound: 999,
+        title: 'Your three rings', text: 'Minutes writing, words written and sessions. They fill as you write and close at today’s goal. Edit goals sets your usual goal, and each day you can pick a lighter day, a stretch day or a rest day.',
       }),
       tip({
         target: 'bs.start', inline: 'bs.start', tab: 'Brainstorm', offNote: offInTour('This button'),
-        title: 'Start writing', text: 'This button opens your writing page, right where you left off. What you write is saved on your phone and counts toward your rings and medals.',
+        title: 'Start writing', text: 'Opens your writing page, right where you left off. What you write is saved on your phone and counts toward your rings and medals.',
+      }),
+      tip({
+        target: 'bs.offline', inline: 'bs.offline', tab: 'Brainstorm', offNote: offInTour('Log offline writing'),
+        title: 'Wrote somewhere else?', text: 'Log writing from Word, a notebook or another app. It counts toward your rings and most medals.',
+      }),
+      tip({
+        target: 'bs.week', inline: 'bs.week', tab: 'Brainstorm',
+        title: 'Your week, and more below', text: 'Seven sets of rings with the week’s totals (a 🌙 is a rest day). Further down: everything you’ve written, and your medals.',
       }),
       tip({
         target: 'tips.brainstorm', tab: 'Brainstorm', round: 999, offNote: offInTour('Tips'),
-        title: 'Need help later?', text: 'Every page has a ? Tips button up here. Tap it any time for a quick look at just that page.',
+        title: 'Need help later?', text: 'Every page has a ? Tips button up here. Next, a quick look at the writing page.',
+      }),
+      tip({
+        go: { tab: 'Brainstorm', screen: 'BrainstormWriter' },
+        target: 'writer.prompt', inline: true, wait: true, noTyping: true, marks: ['writer.prompt'],
+        title: 'Stuck? Try a prompt', text: 'This is your writing page. ✦ Prompt shows a short question to get you going. Tap its level for Simple, Thoughtful or Deep, and ↻ for another. Prompts never count as your words.',
+      }),
+      tip({
+        target: 'writer.page', inline: true, wait: true, noTyping: true, marks: ['writer.aa', 'writer.pause'],
+        title: 'Aa and Pause', text: 'Aa changes the text size and turns on Focus mode: just you and your words. Pause stops the clock when life calls; typing starts it again.',
+      }),
+      tip({
+        target: 'writer.finish', inline: true, wait: true, noTyping: true, marks: ['writer.finish'], markRound: 14,
+        title: 'Save & check in', text: 'When you’re done, you’ll see what you wrote, today’s rings, the medals you moved, and you can pick how writing felt.',
       }),
     ],
   },
