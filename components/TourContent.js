@@ -180,7 +180,7 @@ export const CHAPTERS = [
       }),
       tip({
         // box: only the days are off; Rings / Feelings / Medals really switch.
-        target: 'cal.grid', inline: 'cal.grid', tab: 'Calendar', box: 'cal.days', marks: ['cal.view.rings', 'cal.view.feelings', 'cal.view.medals'], markRound: 999, offNote: offInTour('The days', true),
+        target: 'cal.grid', inline: 'cal.grid', tab: 'Calendar', box: 'cal.days', marks: ['cal.views'], markRound: 999, offNote: offInTour('The days', true),
         title: 'Every day you wrote', text: 'Each day shows its rings. Tap Feelings for how writing felt, or Medals for this month’s medal, to try them. A gold date with a ★ is a salon. Tap a past day to read what you wrote.',
       }),
       tip({

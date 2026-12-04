@@ -264,6 +264,8 @@ export default function CalendarScreen({ navigation, route }) {
             </TourTarget>
           </View>
           {/* Rings (progress) or Feelings (the faces you picked) */}
+          {/* cal.views: the whole switch, so a tip can ring all three at once. */}
+          <TourTarget id="cal.views" style={{ alignSelf: 'flex-start', marginTop: 10 }}>
           <View style={s.seg} accessibilityRole="tablist">
             {[['rings', 'Rings'], ['feelings', 'Feelings'], ['medals', 'Medals']].map(([v, label]) => (
               <TourTarget key={v} id={`cal.view.${v}`}>
@@ -273,6 +275,7 @@ export default function CalendarScreen({ navigation, route }) {
               </TourTarget>
             ))}
           </View>
+          </TourTarget>
           {view === 'rings' ? (
             // Key as a small table: each ring (drawn at its place, outer → inner) and the event star.
             <View style={s.medalLegend}>
@@ -511,7 +514,7 @@ const s = themed(() => ({
 
   // Rings / Feelings switch
   // Rings / Feelings / Medals switch (in dark mode: the picked one is solid blue)
-  seg: { flexDirection: 'row', alignSelf: 'flex-start', backgroundColor: dk('#EEF0F5', 'rgba(255,255,255,0.08)'), borderRadius: 999, padding: 3, marginTop: 10 },
+  seg: { flexDirection: 'row', alignSelf: 'flex-start', backgroundColor: dk('#EEF0F5', 'rgba(255,255,255,0.08)'), borderRadius: 999, padding: 3 },
   segBtn: { paddingHorizontal: 14, minHeight: 30, justifyContent: 'center', borderRadius: 999 },
   segOn: { backgroundColor: dk('#FFFFFF', '#3352C4'), shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
   segText: { fontSize: 12.5, fontWeight: '700', color: dk('#5A6484', '#A3AECB') },
