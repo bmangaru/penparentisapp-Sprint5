@@ -37,7 +37,7 @@
 // Every chapter now runs on the app. (TourModal.js can still show chapters
 // made of `cards` — a picture, a title and a few sentences — if one is added.)
 
-import { getTarget } from '../tourRun';
+import { getTarget, tourFacts } from '../tourRun';
 
 // For spots that work normally but are turned off while the tour shows them
 // (they'd take you away from it): a short note in the tips box, so it's
@@ -156,7 +156,8 @@ export const CHAPTERS = [
         title: 'Settings', text: 'Light or dark, your writing reminders and notifications, and every page’s tips.',
       }),
       tip({
-        target: 'home.blog', inline: 'home.blog', tab: 'Home', marks: ['blog.prev', 'blog.next'],
+        // look: false = the posts really swipe (and open) during this tip.
+        target: 'home.blog', inline: 'home.blog', tab: 'Home', marks: ['blog.prev', 'blog.next'], look: false,
         title: 'From the blog', text: 'The newest posts from penparentis.org. Swipe or use the arrows, and tap a post to read it in the app.',
       }),
       tip({
@@ -193,8 +194,17 @@ export const CHAPTERS = [
     id: 'eventbrite', tips: true, title: 'Eventbrite', short: 'Eventbrite', sub: 'Salons, reminders and recordings',
     steps: [
       tip({
-        go: { tab: 'Eventbrite' }, target: 'ev.next', inline: 'ev.next', boxPad: 0, boxRound: 20, tab: 'Eventbrite', wait: true, offNote: offInTour('The event’s buttons', true),
-        title: 'The next salon', text: 'Monthly, free and online. Register on Eventbrite, watch live on YouTube, add it to your calendar, or share it.',
+        // The whole list (or its "no events" card), so it fits 0, 1 or many
+        // salons. look: false = tap another date to open it; only Register,
+        // Add to calendar and Share are off (EventbriteScreen: evLocked).
+        go: { tab: 'Eventbrite' }, target: 'ev.list', inline: 'ev.list', boxRound: 20, tab: 'Eventbrite', wait: true, look: false,
+        offNote: () => (tourFacts.events ? 'Register, Add to calendar and Share are off while these tips are showing. They work again as soon as you close them.' : null),
+        title: () => (tourFacts.events === 0 ? 'Salons' : tourFacts.events > 1 ? 'The next salons' : 'The next salon'),
+        text: () => (tourFacts.events === 0
+          ? 'Monthly, free and online. None is listed right now: new salons show up here as soon as they’re posted on Eventbrite, and Refresh checks again.'
+          : tourFacts.events > 1
+            ? 'Monthly, free and online. Tap any date to open it. Register on Eventbrite, watch live on YouTube, add it to your calendar, or share it.'
+            : 'Monthly, free and online. Register on Eventbrite, watch live on YouTube, add it to your calendar, or share it.'),
       }),
       tip({
         target: 'ev.remind', inline: 'ev.remind', tab: 'Eventbrite', look: false, round: 16,

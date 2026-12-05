@@ -27,7 +27,7 @@ import { LEAD_MINUTES, setNotify, syncNotifications, useNotifySettings } from '.
 import { BrandButton, DeniedNote, ToggleCard, SPOTIFY_GREEN, YT_RED } from '../components/LinkButtons';
 import TourTarget from '../components/TourTarget';
 import { TourInline } from '../components/TourLayer';
-import { tourRunning } from '../tourRun';
+import { isTourTarget, tourFacts, tourRunning, useRun } from '../tourRun';
 
 const STAR = '#E0AE45';
 
@@ -124,6 +124,11 @@ export default function EventbriteScreen({ route }) {
   }, []);
 
   const coming = useMemo(() => upcoming(events, now), [events, now]);
+  // The tips fit what's listed (none, one or several), and while they point
+  // at the list only its buttons are off: tapping a date still opens it.
+  tourFacts.events = loadingEvents ? tourFacts.events : coming.length;
+  const tourRun = useRun();
+  const evLocked = isTourTarget('ev.list', tourRun);
   const activeId = coming.some((e) => e.id === openId) ? openId : coming[0]?.id;
 
   function openEventCard(id) {
@@ -164,6 +169,8 @@ export default function EventbriteScreen({ route }) {
           </View>
         )}
 
+        <TourTarget id="ev.list">
+        <TourInline at="ev.list" flush />
         <Animated.View style={{ opacity: listFade, gap: space.md }}>
           {!loadingEvents && coming.length === 0 && (
             <View style={[s.card, lift]}>
@@ -173,7 +180,6 @@ export default function EventbriteScreen({ route }) {
 
           {coming.map((e, i) => (
             <TourTarget key={e.id} id={i === 0 ? 'ev.next' : null}>
-            {i === 0 ? <TourInline at="ev.next" flush /> : null}
             <EventCard
               event={e}
               now={now}
@@ -184,6 +190,7 @@ export default function EventbriteScreen({ route }) {
               onShare={() => shareEvent(e)}
               note={calNote?.id === e.id ? calNote : null}
               onNoteDone={clearNote}
+              locked={evLocked}
             />
             </TourTarget>
           ))}
@@ -198,6 +205,7 @@ export default function EventbriteScreen({ route }) {
             </Text>
           )}
         </Animated.View>
+        </TourTarget>
 
         <Pressable onPress={() => openLink(LINKS.eventbrite)} style={s.allLink}>
           <Text style={s.link}>See all events on Eventbrite  ›</Text>
@@ -271,7 +279,7 @@ function YouTubeButton({ event, now, isNext }) {
   );
 }
 
-function EventCard({ event: e, now, open, isNext, onOpen, onAddToCalendar, onShare, note, onNoteDone }) {
+function EventCard({ event: e, now, open, isNext, onOpen, onAddToCalendar, onShare, note, onNoteDone, locked }) {
   const where = e.online ? 'Online' : e.venue;
   if (!open) {
     return (
@@ -299,16 +307,16 @@ function EventCard({ event: e, now, open, isNext, onOpen, onAddToCalendar, onSha
         </View>
       </View>
       {e.summary ? <Text style={s.body}>{e.summary}</Text> : null}
-      <Pressable onPress={() => openLink(e.url)} style={s.register} accessibilityRole="link">
+      <Pressable onPress={() => openLink(e.url)} disabled={locked} style={s.register} accessibilityRole="link">
         <Text style={s.registerText}>Register on Eventbrite</Text>
       </Pressable>
       <YouTubeButton event={e} now={now} isNext={isNext} />
       <View style={s.actions}>
-        <Pressable onPress={onAddToCalendar} style={s.action} accessibilityRole="button" accessibilityLabel="Add to calendar">
+        <Pressable onPress={onAddToCalendar} disabled={locked} style={s.action} accessibilityRole="button" accessibilityLabel="Add to calendar">
           <Ionicons name="calendar-outline" size={16} color={colors.royal} />
           <Text style={s.actionText}>Add to calendar</Text>
         </Pressable>
-        <Pressable onPress={onShare} style={s.action} accessibilityRole="button" accessibilityLabel="Share this event">
+        <Pressable onPress={onShare} disabled={locked} style={s.action} accessibilityRole="button" accessibilityLabel="Share this event">
           <Ionicons name="share-outline" size={16} color={colors.royal} />
           <Text style={s.actionText}>Share</Text>
         </Pressable>

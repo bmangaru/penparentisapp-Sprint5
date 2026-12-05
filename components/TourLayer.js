@@ -562,6 +562,7 @@ export function Bubble({ run, step, lost, inline, off, onFind }) {
   const at = steps.indexOf(step);
   const text = typeof step.text === 'function' ? step.text(run.data || {}) : step.text;
   const title = typeof step.title === 'function' ? step.title(run.data || {}) : step.title;
+  const offNote = typeof step.offNote === 'function' ? step.offNote(run.data || {}) : step.offNote;
   const done = run.taskDone;
   const sec = sectionOf(run); // "7.2 · THIS WEEK"
   // In dark mode the bubble is dark too.
@@ -612,10 +613,10 @@ export function Bubble({ run, step, lost, inline, off, onFind }) {
       {lost
         ? <Text style={[c.text, d && { color: '#C9D1E6' }]}>This part of the app isn't on screen right now, so this step can't be shown. You can skip it.</Text>
         : text ? <Text style={[c.text, d && { color: '#C9D1E6' }]}>{text}</Text> : null}
-      {step.offNote && !lost ? (
+      {offNote && !lost ? (
         <View style={[c.offNote, d && c.offNoteDark]}>
           <Ionicons name="lock-closed" size={12} color={d ? '#E7B85A' : '#8A5E12'} style={{ marginTop: 2 }} />
-          <Text style={[c.offNoteText, d && { color: '#E9DDBE' }]}>{step.offNote}</Text>
+          <Text style={[c.offNoteText, d && { color: '#E9DDBE' }]}>{offNote}</Text>
         </View>
       ) : null}
       {step.task && !lost ? (

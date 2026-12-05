@@ -27,6 +27,9 @@ function set(next) {
   listeners.forEach((fn) => fn(run));
 }
 export const getRun = () => run;
+// Small facts a page tells the tips, so a tip can fit what's on screen
+// (e.g. tourFacts.events: how many salons Eventbrite lists).
+export const tourFacts = {};
 export const tourRunning = () => !!run;
 
 export function useRun() {
