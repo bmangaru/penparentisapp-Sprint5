@@ -73,8 +73,18 @@ export const CHAPTERS = [
       { kind: 'welcome', go: { tab: 'Brainstorm' } },
       tip({
         target: 'bs.today', inline: 'bs.today', tab: 'Brainstorm', marks: ['bs.editGoals'], markRound: 999,
-        title: 'Your three rings', text: 'Minutes writing, words written and sessions. They fill as you write and close at today’s goal. Edit goals sets your usual goal, and each day you can pick a lighter day, a stretch day or a rest day.',
+        title: 'Your three rings', text: 'Minutes writing, words written and sessions. They fill as you write and close when you reach today’s goal.',
       }),
+      {
+        // Today's goal, before any writing: the picker opens by itself
+        // (openPlan: BrainstormHomeScreen; first-timers set their usual goals
+        // first). Picking moves on; closing it is fine too, Next › is there.
+        // Skipped if today's goal is already picked.
+        info: true, look: false, openPlan: true, skipIf: () => tourFacts.pickedToday,
+        target: 'bs.today', inline: 'bs.today', tab: 'Brainstorm', marks: ['bs.editGoals'], markRound: 999,
+        title: 'Today’s goal', text: 'Each day, pick how today looks: your usual goal, a lighter day, a stretch day or a rest day. Pick one now, or later with Edit goals.',
+        on: (ev) => ev === 'plan-picked',
+      },
       tip({
         target: 'bs.offline', inline: 'bs.offline', tab: 'Brainstorm', offNote: offInTour('Log offline writing'),
         title: 'Wrote somewhere else?', text: 'Log writing from Word, a notebook or another app. It counts toward your rings and most medals.',
@@ -104,8 +114,11 @@ export const CHAPTERS = [
         title: 'Aa and Pause', text: 'Aa changes the text size and turns on Focus mode: just you and your words. Pause stops the clock when life calls; typing starts it again.',
       }),
       tip({
-        target: 'writer.finish', inline: true, wait: true, noTyping: true, marks: ['writer.finish'], markRound: 14,
-        title: 'Save & check in', text: 'When you’re done, you’ll see what you wrote, today’s rings, the medals you moved, and you can pick how writing felt.',
+        // Done ✓ or Save & check in both finish these tips: the save counts
+        // once its check-in is closed (finishOn, also after Close: tourRun).
+        target: 'writer.finish', inline: true, wait: true, noTyping: true, marks: ['writer.finish'], markRound: 14, finishOn: 'session-done',
+        on: (ev) => ev === 'session-done', hold: 300,
+        title: 'Save & check in', text: 'When you’re done, you’ll see what you wrote, today’s rings, the medals you moved, and you can pick how writing felt. Tap Done, or save your writing to finish.',
       }),
     ],
   },
@@ -122,8 +135,11 @@ export const CHAPTERS = [
         title: 'Aa and Pause', text: 'Aa changes the text size and turns on Focus mode: just you and your words. Pause stops the clock when life calls; typing starts it again.',
       }),
       tip({
-        target: 'writer.finish', inline: true, wait: true, noTyping: true, marks: ['writer.finish'], markRound: 14,
-        title: 'Save & check in', text: 'When you’re done, you’ll see what you wrote, today’s rings, the medals you moved, and you can pick how writing felt.',
+        // Done ✓ or Save & check in both finish these tips: the save counts
+        // once its check-in is closed (finishOn, also after Close: tourRun).
+        target: 'writer.finish', inline: true, wait: true, noTyping: true, marks: ['writer.finish'], markRound: 14, finishOn: 'session-done',
+        on: (ev) => ev === 'session-done', hold: 300,
+        title: 'Save & check in', text: 'When you’re done, you’ll see what you wrote, today’s rings, the medals you moved, and you can pick how writing felt. Tap Done, or save your writing to finish.',
       }),
     ],
   },

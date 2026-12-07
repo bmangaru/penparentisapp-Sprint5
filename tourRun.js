@@ -155,6 +155,7 @@ export function startChapter(idx, at = 0) {
   if (!chapter?.steps) return;
   const all = chapter.steps.map((_, i) => i);
   const order = at > 0 ? [...(chapter.prelude || []).filter((i) => i < at), ...all.slice(at)] : all;
+  pendingFinish = null;
   set({ ch: idx, order, pos: 0, step: order[0], phase: 'step', data: {}, progress: '', frac: null, taskDone: false, min: false });
   enter();
   const st = stepOf();
@@ -291,8 +292,17 @@ function resumeHere() {
   if (at != null && at < run.step) startChapter(run.ch, at);
 }
 
+// Closed on a step that a real action also finishes (finishOn, e.g. the
+// writing page's last tip and Save & check in): doing it afterwards still
+// counts that chapter as done, quietly.
+let pendingFinish = null; // { ch, ev }
+let chapterQuiet = null; // (chapterIndex) => mark it, no cards
+export function setTourChapterQuiet(fn) { chapterQuiet = fn; }
+
 export function stopTour() {
   clearTimeout(advanceTimer);
+  const st = run && run.phase === 'step' ? stepOf() : null;
+  pendingFinish = st?.finishOn ? { ch: run.ch, ev: st.finishOn } : null;
   set(null);
 }
 
@@ -302,6 +312,12 @@ export function stopTour() {
 // { done, progress, data, frac } to show progress ("3 of 5 tabs seen";
 // frac 0–1 fills the little ring in the bubble).
 export function tourEvent(name, value) {
+  if (!run && pendingFinish && name === pendingFinish.ev) {
+    const { ch } = pendingFinish;
+    pendingFinish = null;
+    if (chapterQuiet) chapterQuiet(ch);
+    return;
+  }
   if (!run || run.phase !== 'step' || run.taskDone) return;
   const st = stepOf();
   if (!st?.on) return;

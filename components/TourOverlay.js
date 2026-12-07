@@ -10,7 +10,7 @@ import { View, StyleSheet } from 'react-native';
 import TourLayer from './TourLayer';
 import { CHAPTERS } from './TourContent';
 import { CommonActions, StackActions } from '@react-navigation/native';
-import { setTourChapterDone, setTourChapters, setTourEarned, setTourNavigator, setTourReveal, setTourSwipe, stopTour } from '../tourRun';
+import { setTourChapterDone, setTourChapterQuiet, setTourChapters, setTourEarned, setTourNavigator, setTourReveal, setTourSwipe, stopTour } from '../tourRun';
 import { markChapter, TOUR_CHAPTER_IDS } from '../tour';
 import { syncMedals } from '../writingStore';
 
@@ -83,6 +83,14 @@ export default function TourOverlay({ navRef }) {
       const next = root?.routes?.[root.index + dir];
       if (next) nav.navigate(next.name);
     });
+    // Finished by a real action after the tips were closed (e.g. Save &
+    // check in after Close on the writing page): mark it, no cards.
+    setTourChapterQuiet(async (idx) => {
+      const id = CHAPTERS[idx]?.id;
+      if (!id) return;
+      await markChapter(id === 'quick' ? ['quick', 'brainstorm', 'writer'] : id, TOUR_CHAPTER_IDS);
+      await syncMedals();
+    });
     setTourChapterDone(async (idx) => {
       // The quick start covers Brainstorm and the writing page, so their ?
       // Tips buttons stop pulsing too.
@@ -100,7 +108,7 @@ export default function TourOverlay({ navRef }) {
       const chapter = CHAPTERS[idx];
       if (chapter?.tips && !chapter.alwaysDone) stopTour();
     });
-    return () => { setTourNavigator(null); setTourReveal(null); setTourSwipe(null); setTourChapterDone(null); };
+    return () => { setTourNavigator(null); setTourReveal(null); setTourSwipe(null); setTourChapterDone(null); setTourChapterQuiet(null); };
   }, [navRef]);
 
   return (
