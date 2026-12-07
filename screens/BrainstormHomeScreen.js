@@ -103,7 +103,7 @@ export default function BrainstormHomeScreen({ navigation, route }) {
     if (!planStep || !data) return undefined;
     const t = setTimeout(() => {
       if (!data.hasGoals) { setGoalsKind('usual'); setGoalsFromPlan(false); setGoalsOpen(true); }
-      else openPlan('daily');
+      else openPlan('edit'); // as Edit goals does
     }, 450);
     return () => clearTimeout(t);
   }, [planStep]);
@@ -172,6 +172,7 @@ export default function BrainstormHomeScreen({ navigation, route }) {
   }
 
   function closePlan() {
+    tourEvent('plan-closed');
     dismissedFor.current = today;
     startAfterPlan.current = false;
     setPlanOpen(false);

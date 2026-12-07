@@ -72,18 +72,19 @@ export const CHAPTERS = [
     steps: [
       { kind: 'welcome', go: { tab: 'Brainstorm' } },
       tip({
-        target: 'bs.today', inline: 'bs.today', tab: 'Brainstorm', marks: ['bs.editGoals'], markRound: 999,
+        // The gold box goes around the whole rings card (no marks).
+        target: 'bs.today', inline: 'bs.today', tab: 'Brainstorm',
         title: 'Your three rings', text: 'Minutes writing, words written and sessions. They fill as you write and close when you reach today’s goal.',
       }),
       {
-        // Today's goal, before any writing: the picker opens by itself
-        // (openPlan: BrainstormHomeScreen; first-timers set their usual goals
-        // first). Picking moves on; closing it is fine too, Next › is there.
-        // Skipped if today's goal is already picked.
-        info: true, look: false, openPlan: true, skipIf: () => tourFacts.pickedToday,
-        target: 'bs.today', inline: 'bs.today', tab: 'Brainstorm', marks: ['bs.editGoals'], markRound: 999,
-        title: 'Today’s goal', text: 'Each day, pick how today looks: your usual goal, a lighter day, a stretch day or a rest day. Pick one now, or later with Edit goals.',
-        on: (ev) => ev === 'plan-picked',
+        // Today's goal, before any writing, every time (even if it's set):
+        // Edit goals opens by itself (openPlan: BrainstormHomeScreen;
+        // first-timers set their usual goals first) with this tip inside it.
+        // Saving or closing the sheet moves on.
+        info: true, look: false, openPlan: true, wait: true,
+        target: 'plan.list', inline: 'plan.list',
+        title: 'Today’s goal', text: 'This is Edit goals. Each day, pick how today looks: your usual, a lighter day, a stretch day or a rest day. Edit on My usual changes your goals.',
+        on: (ev) => ev === 'plan-picked' || ev === 'plan-closed',
       },
       tip({
         target: 'bs.offline', inline: 'bs.offline', tab: 'Brainstorm', offNote: offInTour('Log offline writing'),
