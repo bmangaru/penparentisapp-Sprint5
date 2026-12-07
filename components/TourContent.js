@@ -72,20 +72,9 @@ export const CHAPTERS = [
     steps: [
       { kind: 'welcome', go: { tab: 'Brainstorm' } },
       tip({
-        // The gold box goes around the whole rings card (no marks).
-        target: 'bs.today', inline: 'bs.today', tab: 'Brainstorm',
-        title: 'Your three rings', text: 'Minutes writing, words written and sessions. They fill as you write and close when you reach today’s goal.',
+        target: 'bs.today', inline: 'bs.today', tab: 'Brainstorm', marks: ['bs.editGoals'], markRound: 999,
+        title: 'Your three rings', text: 'Minutes writing, words written and sessions. They fill as you write and close at today’s goal. Edit goals sets your usual goal, and each day you can pick a lighter day, a stretch day or a rest day.',
       }),
-      {
-        // Today's goal, before any writing, every time (even if it's set):
-        // Edit goals opens by itself (openPlan: BrainstormHomeScreen;
-        // first-timers set their usual goals first) with this tip inside it.
-        // Saving or closing the sheet moves on.
-        info: true, look: false, openPlan: true, wait: true,
-        target: 'plan.list', inline: 'plan.list',
-        title: 'Today’s goal', text: 'This is Edit goals. Each day, pick how today looks: your usual, a lighter day, a stretch day or a rest day. Edit on My usual changes your goals.',
-        on: (ev) => ev === 'plan-picked' || ev === 'plan-closed',
-      },
       tip({
         target: 'bs.offline', inline: 'bs.offline', tab: 'Brainstorm', offNote: offInTour('Log offline writing'),
         title: 'Wrote somewhere else?', text: 'Log writing from Word, a notebook or another app. It counts toward your rings and most medals.',

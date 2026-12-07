@@ -11,7 +11,6 @@ import { Text } from './AppText';
 import Sheet from './Sheet';
 import Rings from './Rings';
 import TourTarget from './TourTarget';
-import { TourInline } from './TourLayer';
 import { isTourTarget, tourEvent, useRun } from '../tourRun';
 import { colors, radius, space, themed } from '../theme';
 import { describeDailyGoal, planFor } from '../writingLogic';
@@ -51,9 +50,6 @@ export default function TodayPlanSheet({ visible, goals, current, onPick, onEdit
       subtitle={edit ? 'Today resets at midnight.' : subtitle}
       tourId="plan"
     >
-      {/* The quick start's "Today's goal" tip sits here, inside the sheet. */}
-      <TourInline at="plan.list" flush />
-      <TourTarget id="plan.list">
       {edit ? <Text style={s.section}>TODAY · {weekday.toUpperCase()}</Text> : null}
       <View style={{ gap: 10 }}>
         {OPTIONS.map((o) => {
@@ -103,7 +99,6 @@ export default function TodayPlanSheet({ visible, goals, current, onPick, onEdit
       <View style={s.tip}>
         <Text style={s.tipText}>✏️  To change your goals, tap <Text style={{ fontWeight: '700' }}>Edit</Text> on My usual. The others follow it.</Text>
       </View>
-      </TourTarget>
       <TourTarget id="plan.save" ringIn>
         <Pressable style={s.cta} onPress={() => { tourEvent('plan-saved', picked); onPick(planFor(picked, goals)); }}>
           <Text style={s.ctaText}>{cta}</Text>

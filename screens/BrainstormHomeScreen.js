@@ -33,7 +33,7 @@ import { monthKeyOf, monthTiersCrossed, monthWords } from '../monthMedals';
 import PromptHeader from '../components/PromptHeader';
 import TourTarget from '../components/TourTarget';
 import { TourInline } from '../components/TourLayer';
-import { stepOf, tourEvent, tourFacts, tourRunning, useRun } from '../tourRun';
+import { stepOf, tourEvent, tourRunning, useRun } from '../tourRun';
 import { useTapHint } from '../components/TapHint';
 
 export default function BrainstormHomeScreen({ navigation, route }) {
@@ -75,10 +75,13 @@ export default function BrainstormHomeScreen({ navigation, route }) {
 
   // First run → set goals once. After that, ask "What's your goal today?" once a day.
   // Not while the app tour is running: it shows these itself, when you're ready.
+  const wroteToday = (d) => sessionsOnDay(d.sessions || [], today).length > 0;
   function maybePrompt(d) {
     if (tourRunning()) return;
     if (!d.hasGoals) { setGoalsKind('usual'); setGoalsFromPlan(false); setGoalsOpen(true); }
-    else if (!d.dailyGoals[today] && dismissedFor.current !== today) openPlan('daily');
+    // Not once you've already written today (e.g. right after the quick
+    // start's writing page): asking for today's goal then makes no sense.
+    else if (!d.dailyGoals[today] && dismissedFor.current !== today && !wroteToday(d)) openPlan('daily');
   }
 
   // Reload whenever this screen regains focus (e.g. back from the typer), and
@@ -92,21 +95,6 @@ export default function BrainstormHomeScreen({ navigation, route }) {
       });
     }, [today])
   );
-
-  // The quick start's "Today's goal" tip opens the picker for you (first
-  // time: your usual goals first, then today), so it never pops up later,
-  // after you've already written.
-  tourFacts.pickedToday = !!data?.dailyGoals?.[today];
-  const planTip = useRun();
-  const planStep = planTip?.phase === 'step' && !!stepOf(planTip)?.openPlan;
-  useEffect(() => {
-    if (!planStep || !data) return undefined;
-    const t = setTimeout(() => {
-      if (!data.hasGoals) { setGoalsKind('usual'); setGoalsFromPlan(false); setGoalsOpen(true); }
-      else openPlan('edit'); // as Edit goals does
-    }, 450);
-    return () => clearTimeout(t);
-  }, [planStep]);
 
   function openPlan(mode) {
     setPlanMode(mode);
@@ -134,7 +122,6 @@ export default function BrainstormHomeScreen({ navigation, route }) {
     const dailyGoals = await saveDailyGoal(plan, today);
     setData((d) => ({ ...d, dailyGoals }));
     setPlanOpen(false);
-    tourEvent('plan-picked');
     // Came from "Set today's goal & start" → go straight to the page.
     if (startAfterPlan.current) {
       startAfterPlan.current = false;
@@ -172,7 +159,6 @@ export default function BrainstormHomeScreen({ navigation, route }) {
   }
 
   function closePlan() {
-    tourEvent('plan-closed');
     dismissedFor.current = today;
     startAfterPlan.current = false;
     setPlanOpen(false);
