@@ -333,8 +333,8 @@ export default function BrainstormWriterScreen({ navigation, route }) {
   // (The "Almost there!" medal note while writing was removed: it
   // cluttered the page. New medals still celebrate when you finish.)
 
-  const STUCK_AFTER = 45; // seconds without typing
-  const showNudge = ready && !prompt && !nudgeOff && !paused && !sheet && seconds - lastTypedAt.current >= STUCK_AFTER;
+  const STUCK_AFTER = 30; // seconds without typing (the clock pauses itself at 60)
+  const showNudge = ready && !prompt && !nudgeOff && !paused && !sheet && !tourRun && seconds - lastTypedAt.current >= STUCK_AFTER;
 
   function showPrompt() {
     tourEvent('prompt-show');
@@ -616,11 +616,10 @@ export default function BrainstormWriterScreen({ navigation, route }) {
             {promptLinked ? '✓ Saved with your answer' : '✓ Saved with what you write next'}
           </Text>
         </TourTarget>
-      ) : ready && !text.trim() ? (
-        <Pressable onPress={showPrompt} style={s.chip} accessibilityRole="button">
-          <Text style={s.chipText}>✦ Stuck? Try a prompt</Text>
-        </Pressable>
       ) : null}
+      {/* No "Stuck?" on a fresh page: it only comes up after 30 seconds
+          without typing (the nudge below), and the clock pauses after a
+          quiet minute. ✦ Prompt in the header is always there. */}
 
       {/* The app tour's tip, in the page under the rings and prompt (so it
           never covers your words, the rings or "Paused"). */}
