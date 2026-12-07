@@ -67,7 +67,9 @@ export default function BrainstormHomeScreen({ navigation, route }) {
     const m = await syncMedals(d);
     setMedalState({ medals: m.medals, record: m.record });
     const more = Array.isArray(extra) ? extra : [];
-    if (m.newlyEarned.length || more.length) setNewMedals([...more, ...m.newlyEarned]);
+    // Tour Guide tiers are celebrated by the tips themselves (TourLayer).
+    const fresh = m.newlyEarned.filter((x) => x.id !== 'tour');
+    if (fresh.length || more.length) setNewMedals([...more, ...fresh]);
     return d;
   }, []);
 

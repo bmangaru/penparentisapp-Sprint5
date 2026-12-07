@@ -268,6 +268,11 @@ export function prevStep() {
 export function setTourEarned(tiers) {
   if (run && run.phase === 'done') set({ ...run, earned: tiers });
 }
+// The same after the tips were closed (finished by Save & check in).
+export function showTourEarned(ch, tiers) {
+  clearTimeout(advanceTimer);
+  set({ ch, order: [], pos: 0, step: 0, phase: 'done', earned: tiers, data: {}, progress: '', frac: null, taskDone: false, min: false });
+}
 
 // ✕ on the bubble tucks the tour away (a small "Tour" pill stays) so you
 // can carry on using the app; it keeps listening, so doing the task (e.g.

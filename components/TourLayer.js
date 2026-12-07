@@ -22,6 +22,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { BlackPen, PEN, TIP } from './IntroSplash';
 import { colors, isDark } from '../theme';
 import Medal from './Medal';
+import MedalPopup from './MedalPopup';
 import TourTarget from './TourTarget';
 import { MEDALS } from '../medals';
 import {
@@ -359,9 +360,14 @@ export default function TourLayer({ host = 'root' }) {
 
   // Centred cards: drawn in the newest open sheet (or over the app).
   const centred = run.phase === 'done' || (step && !step.target);
-  // A page's tips just ended with no new medal: TourOverlay closes them; draw nothing meanwhile.
-  const quietEnd = run.phase === 'done' && !run.earned && getTourChapters()[run.ch]?.tips && !getTourChapters()[run.ch]?.alwaysDone;
-  if (quietEnd) return null;
+  // Just finished: TourOverlay is marking it (earned is null until then);
+  // draw nothing meanwhile. A page's tips with no new medal just close.
+  if (run.phase === 'done' && !run.earned) return null;
+  // A new Tour Guide tier: the full-screen medal, as for any medal.
+  if (run.phase === 'done' && run.earned.length) {
+    if (host !== 'root') return null;
+    return <EarnedPopup run={run} />;
+  }
   if (centred) {
     if (topHost() !== host) return null;
     return (
@@ -968,6 +974,23 @@ const TIER_CHEER = {
 // The end of the quick start (always), or of a page's tips that earned a
 // Tour Guide tier. One button: you carry on exploring on your own. (No "next
 // tips" and no credits here: the pulsing ? Tips buttons show what's left.)
+// A Tour Guide tier, full screen (MedalPopup), a moment after any sheet has
+// closed (iOS can't open one while another is closing). Done: carry on
+// exploring; Diamond (every page) adds the thank-you and credits.
+function EarnedPopup({ run }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setReady(true), 650); return () => clearTimeout(t); }, []);
+  if (!ready) return null;
+  const quick = getTourChapters()[run.ch]?.id === 'quick';
+  const diamond = run.earned.some((m) => m.earnedTier === 'diamond');
+  const close = () => {
+    stopTour();
+    if (quick) tourGo({ tab: 'Brainstorm' }); // off the writing page it opened
+    if (diamond) setTimeout(() => openTour('__end'), 450);
+  };
+  return <MedalPopup medals={run.earned} onClose={close} />;
+}
+
 function DoneCard({ ch, earned }) {
   const tour = useTour();
   const won = earned && earned.length ? earned[earned.length - 1] : null;

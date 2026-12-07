@@ -10,8 +10,28 @@ import { View, StyleSheet } from 'react-native';
 import TourLayer from './TourLayer';
 import { CHAPTERS } from './TourContent';
 import { CommonActions, StackActions } from '@react-navigation/native';
-import { setTourChapterDone, setTourChapterQuiet, setTourChapters, setTourEarned, setTourNavigator, setTourReveal, setTourSwipe, stopTour } from '../tourRun';
-import { markChapter, TOUR_CHAPTER_IDS } from '../tour';
+import { showTourEarned, setTourChapterDone, setTourChapterQuiet, setTourChapters, setTourEarned, setTourNavigator, setTourReveal, setTourSwipe, stopTour } from '../tourRun';
+import { loadTour, markChapter, TOUR_CHAPTER_IDS } from '../tour';
+import { MEDALS } from '../medals';
+
+// Mark a finished chapter (the quick start also ticks Brainstorm and the
+// writing page) and return the Tour Guide tiers it just crossed, ready for
+// MedalPopup. Worked out from the tip sets before and after, so another
+// screen's medal sync can't use the celebration up first.
+const TOUR_MEDAL = MEDALS.find((m) => m.id === 'tour');
+const TIER_IDS = ['bronze', 'silver', 'gold', 'diamond'];
+const setsOf = (t) => { const e = { ...(t?.ever || {}), ...(t?.done || {}) }; return TOUR_CHAPTER_IDS.filter((x) => e[x]).length; };
+async function markAndCount(idx) {
+  const id = CHAPTERS[idx]?.id;
+  if (!id) return [];
+  const before = setsOf(await loadTour());
+  await markChapter(id === 'quick' ? ['quick', 'brainstorm', 'writer'] : id, TOUR_CHAPTER_IDS);
+  const after = setsOf(await loadTour());
+  await syncMedals(); // keeps the medal record in step (its own pop-ups skip Tour Guide)
+  return TOUR_MEDAL.tiers
+    .map((th, i) => (before < th && after >= th ? { ...TOUR_MEDAL, value: after, tier: TIER_IDS[i], tierIndex: i, earnedTier: TIER_IDS[i], earnedTierIndex: i, threshold: th } : null))
+    .filter(Boolean);
+}
 import { syncMedals } from '../writingStore';
 
 setTourChapters(CHAPTERS);
@@ -86,27 +106,21 @@ export default function TourOverlay({ navRef }) {
     // Finished by a real action after the tips were closed (e.g. Save &
     // check in after Close on the writing page): mark it, no cards.
     setTourChapterQuiet(async (idx) => {
-      const id = CHAPTERS[idx]?.id;
-      if (!id) return;
-      await markChapter(id === 'quick' ? ['quick', 'brainstorm', 'writer'] : id, TOUR_CHAPTER_IDS);
-      await syncMedals();
+      const tiers = await markAndCount(idx);
+      if (tiers.length) showTourEarned(idx, tiers);
     });
     setTourChapterDone(async (idx) => {
       // The quick start covers Brainstorm and the writing page, so their ?
       // Tips buttons stop pulsing too.
-      const id = CHAPTERS[idx].id;
-      await markChapter(id === 'quick' ? ['quick', 'brainstorm', 'writer'] : id, TOUR_CHAPTER_IDS);
-      const { newlyEarned } = await syncMedals();
-      // A new Tour Guide tier shows on the chapter's card (not a pop-up,
-      // which iOS can't show while a sheet is closing).
-      const tiers = newlyEarned.filter((m) => m.id === 'tour');
-      // A new Tour Guide tier: its card celebrates it. Otherwise a page's tips
+      const tiers = await markAndCount(idx);
+      // A new Tour Guide tier: the full-screen medal (TourLayer). Otherwise a page's tips
       // just close, and you carry on exploring (no "next" card, no credits:
       // the pulsing ? Tips buttons show what's left). The quick start always
       // ends on its short "You're all set" card.
       if (tiers.length) { setTourEarned(tiers); return; }
       const chapter = CHAPTERS[idx];
       if (chapter?.tips && !chapter.alwaysDone) stopTour();
+      else setTourEarned([]); // the quick start, no new tier: its "You're all set" card
     });
     return () => { setTourNavigator(null); setTourReveal(null); setTourSwipe(null); setTourChapterDone(null); setTourChapterQuiet(null); };
   }, [navRef]);

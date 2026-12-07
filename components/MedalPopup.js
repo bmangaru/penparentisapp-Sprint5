@@ -43,8 +43,18 @@ export function replayItem(p) {
 export function medalAmountText(medal, n) {
   const amount = formatAmount(medal, n);
   if (medal.isTime) return `${amount} of writing`;
-  return `${amount} ${medal.unit}`;
+  return `${amount} ${n === 1 && medal.unitOne ? medal.unitOne : medal.unit}`;
 }
+
+// Medals with their own words per tier (else the tier's usual line).
+const MEDAL_MSG = {
+  tour: {
+    bronze: 'You’re all set! Explore the app however you like. Every page has ? Tips at the top if you ever need them, and the card on Home ticks off each page you explore.',
+    silver: 'Your first page explored. Carry on at your own pace: ? Tips is at the top of every page.',
+    gold: 'Three pages explored. Just one to go!',
+    diamond: 'Every page explored. Thank you for taking the tour!',
+  },
+};
 
 function medalTitle(m, tier) {
   return m.monthly ? `${TIER_LABEL[tier]} · ${m.name}` : `${TIER_LABEL[tier]} ${m.name}`;
@@ -104,7 +114,7 @@ export default function MedalPopup({ medals, onClose, onSeeMedals, replay = fals
           counter={list.length > 1 ? `${i + 1} of ${list.length}` : null}>
           {/* Same buttons on every tier: Share (outlined), then Next medal / Done.
               Diamond adds Email Pen Parentis on top. */}
-          {diamond ? (
+          {diamond && m.id !== 'tour' ? (
             <Pressable onPress={() => emailPenParentis(m, tier, m.threshold)} style={({ pressed }) => [s.btn, s.btnDiamond, pressed && s.pressed]} accessibilityRole="button">
               <Text style={[s.btnText, { color: '#1A1240' }]}>✉️  Email Pen Parentis</Text>
             </Pressable>
@@ -228,7 +238,7 @@ function Page({ m, tier, fx, calm, insets, counter, onReplay, onExit, onPrev, ch
         <Text style={s.title}>{medalTitle(m, tier)}</Text>
         {m.monthly ? <Text style={s.when}>{m.when}’s medal</Text> : null}
         <Text style={s.amount}>{medalAmountText(m, m.threshold)}</Text>
-        <Text style={s.msg}>{fx.msg(m)}</Text>
+        <Text style={s.msg}>{MEDAL_MSG[m.id]?.[tier] || fx.msg(m)}</Text>
       </View>
 
       <View style={s.btns}>{children}</View>

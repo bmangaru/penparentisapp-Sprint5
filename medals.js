@@ -67,7 +67,7 @@ export const MEDALS = [
     // The quick start and the tips of Home, Calendar, Eventbrite and
     // Community (ever finished). Bronze 1 (the quick start, usually) ·
     // Silver 2 · Gold 4 · Diamond 5 (all). Change here and in TourLayer.js.
-    id: 'tour', name: 'Tour Guide', icon: 'compass-outline', unit: 'tip sets',
+    id: 'tour', name: 'Tour Guide', icon: 'compass-outline', unit: 'tip sets', unitOne: 'tip set',
     desc: 'Finish the quick start, then the tips on Home, Calendar, Eventbrite and Community (the ? Tips button at the top of each). All five earn Diamond.',
     tiers: [1, 2, 4, 5],
   },
